@@ -1,0 +1,139 @@
+import {
+  siArduino,
+  siAutodesk,
+  siBlender,
+  siC,
+  siCplusplus,
+  siCss,
+  siDassaultsystemes,
+  siDiscord,
+  siDocker,
+  siGit,
+  siGithub,
+  siGooglescholar,
+  siHtml5,
+  siInstagram,
+  siJavascript,
+  siLinux,
+  siNumpy,
+  siNvidia,
+  siOpencv,
+  siOpenjdk,
+  siOrcid,
+  siPython,
+  siPytorch,
+  siRaspberrypi,
+  siReact,
+  siRos,
+  siSpotify,
+  siUnity,
+  siUnrealengine,
+  siYoutube,
+} from 'simple-icons'
+
+// Brand marks come from simple-icons (24x24, single filled path). LinkedIn was
+// removed from that set upstream, so its mark is inlined here.
+const brand = (icon) => ({ paths: [icon.path], viewBox: '0 0 24 24', filled: true })
+
+const BRAND_ICONS = {
+  github: brand(siGithub),
+  youtube: brand(siYoutube),
+  scholar: brand(siGooglescholar),
+  orcid: brand(siOrcid),
+  discord: brand(siDiscord),
+  spotify: brand(siSpotify),
+  instagram: brand(siInstagram),
+  linkedin: {
+    viewBox: '0 0 16 16',
+    filled: true,
+    paths: [
+      'M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z',
+    ],
+  },
+}
+
+// Skill chips. Anything not listed here falls back to the generic 'skill' mark,
+// so unknown tools still render cleanly.
+const SKILL_ICONS = {
+  python: brand(siPython),
+  'c++': brand(siCplusplus),
+  c: brand(siC),
+  pytorch: brand(siPytorch),
+  opencv: brand(siOpencv),
+  ros: brand(siRos),
+  blender: brand(siBlender),
+  react: brand(siReact),
+  docker: brand(siDocker),
+  linux: brand(siLinux),
+  nvidia: brand(siNvidia),
+  numpy: brand(siNumpy),
+  javascript: brand(siJavascript),
+  html: brand(siHtml5),
+  css: brand(siCss),
+  java: brand(siOpenjdk),
+  git: brand(siGit),
+  arduino: brand(siArduino),
+  raspberrypi: brand(siRaspberrypi),
+  unity: brand(siUnity),
+  unreal: brand(siUnrealengine),
+  autodesk: brand(siAutodesk),
+  fusion360: brand(siAutodesk),
+  solidworks: brand(siDassaultsystemes),
+}
+
+// UI icons are stroked 24x24 outlines.
+const UI_ICONS = {
+  location: {
+    paths: [
+      'M12 21s7-5.686 7-11a7 7 0 1 0-14 0c0 5.314 7 11 7 11Z',
+      'M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+    ],
+  },
+  document: {
+    paths: [
+      'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z',
+      'M14 3v5h5',
+      'M9 13h6',
+      'M9 17h4',
+    ],
+  },
+  external: {
+    paths: [
+      'M14 4h6v6',
+      'M20 4l-9 9',
+      'M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4',
+    ],
+  },
+  close: { paths: ['M6 6l12 12', 'M18 6L6 18'] },
+  arrowRight: { paths: ['M4 12h15', 'M13 6l6 6-6 6'] },
+  arrowLeft: { paths: ['M20 12H5', 'M11 6l-6 6 6 6'] },
+  chevronLeft: { paths: ['M15 5l-7 7 7 7'] },
+  chevronRight: { paths: ['M9 5l7 7-7 7'] },
+  download: { paths: ['M12 3v12', 'M7 11l5 5 5-5', 'M4 20h16'] },
+  mail: { paths: ['M3 6h18v12H3z', 'M3 7l9 6 9-6'] },
+  menu: { paths: ['M4 7h16', 'M4 12h16', 'M4 17h16'] },
+  pause: { paths: ['M9 5v14', 'M15 5v14'] },
+  play: { paths: ['M7 4.5v15l12-7.5-12-7.5Z'] },
+  skill: { paths: ['M12 4l1.8 4.9L19 10.7l-5.2 1.8L12 17.4l-1.8-4.9L5 10.7l5.2-1.8L12 4Z'] },
+}
+
+export const ICONS = { ...UI_ICONS, ...SKILL_ICONS, ...BRAND_ICONS }
+
+export const FALLBACK_ICON = UI_ICONS.skill
+
+/** Best-effort icon name for a skill label like "PyTorch" or "C++". */
+export function skillIconName(label) {
+  const key = label.toLowerCase().replace(/\s+/g, '')
+  if (SKILL_ICONS[key]) return key
+  if (key.includes('python')) return 'python'
+  if (key.includes('c++')) return 'c++'
+  if (key.includes('torch')) return 'pytorch'
+  if (key.includes('opencv')) return 'opencv'
+  if (key.includes('ros')) return 'ros'
+  if (key.includes('solidworks')) return 'solidworks'
+  if (key.includes('fusion')) return 'fusion360'
+  if (key.includes('blender')) return 'blender'
+  if (key.includes('react')) return 'react'
+  if (key.includes('java') && !key.includes('script')) return 'java'
+  return 'skill'
+}

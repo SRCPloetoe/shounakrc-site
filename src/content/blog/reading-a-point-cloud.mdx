@@ -1,0 +1,43 @@
+Placeholder article body. Everything here is dummy text so you can see the layout — replace it with the real post. The left column is the main composition; figures and footnotes placed inline in this file get pulled into the right rail and aligned to the vertical position where you wrote them.
+
+<Figure
+  src="/media/blog/reading-a-point-cloud/reading-a-point-cloud-01.jpg"
+  heading="Figure 1"
+  caption="Placeholder caption. Drop the image into public/media/blog/reading-a-point-cloud/ to fill this slot."
+/>
+
+A LiDAR return is a measurement, not an observation of appearance. That difference shapes everything downstream: a photograph tells you what a surface looks like, and a point cloud tells you where it is.<Note n="1">Placeholder footnote. Notes are numbered by hand with the `n` prop so the numbering stays under your control.</Note> Most of the interesting failures in perception come from treating one as a substitute for the other.
+
+## Range, intensity, and what gets lost
+
+Placeholder section text. A returned point carries range and intensity, and the intensity channel is more informative than it first appears — retroreflective paint, wet asphalt, and matte fabric all separate cleanly under it.
+
+The inverse-square falloff means the density of returns on a surface at range $r$ scales roughly as $1/r^2$, so a pedestrian at 60 m may be a dozen points:
+
+$$
+\rho(r) \;=\; \frac{N_0}{r^2}\cos\theta
+$$
+
+where $\theta$ is the incidence angle between the beam and the surface normal.
+
+<Figure
+  src="/media/blog/reading-a-point-cloud/reading-a-point-cloud-02.jpg"
+  heading="Figure 2"
+  caption="Placeholder caption — point density against range, measured on the test rig."
+/>
+
+## Working with the raw returns
+
+Placeholder text introducing a code sample. Keep snippets short enough to read in one pass.
+
+```python
+import numpy as np
+
+def density_by_range(points, bin_size=5.0):
+    """Points per square meter, bucketed by range."""
+    ranges = np.linalg.norm(points[:, :3], axis=1)
+    bins = np.floor(ranges / bin_size).astype(int)
+    return np.bincount(bins) / (bin_size ** 2)
+```
+
+Placeholder closing text.<Note n="2">A second placeholder footnote, sitting further down the article to show how the rail stacks items when their anchors are close together.</Note> Replace all of this with the real argument, and delete the parts of the scaffolding you do not need.

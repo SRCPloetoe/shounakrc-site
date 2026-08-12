@@ -1,0 +1,34 @@
+Placeholder article body. Replace with the real post.
+
+An extrinsic calibration is six numbers — three for rotation, three for translation — and getting them slightly wrong quietly poisons every fusion result downstream.<Note n="1">Placeholder footnote about how calibration drift shows up as a systematic bias rather than as noise.</Note>
+
+<Figure
+  src="/media/blog/calibration-is-the-whole-game/calibration-is-the-whole-game-01.jpg"
+  heading="Figure 1"
+  caption="Placeholder caption — the calibration target, and the reprojection error before correction."
+/>
+
+## The transform
+
+Placeholder text. The projection of a LiDAR point $p_L$ into the camera frame is:
+
+$$
+p_C = R\,p_L + t, \qquad u = K\,\frac{p_C}{p_{C,z}}
+$$
+
+A one-degree error in $R$ moves a point at 40 m by roughly 70 cm in the image plane — comfortably enough to associate a return with the wrong object.
+
+## What to measure
+
+Placeholder list intro:
+
+- Reprojection error on a held-out target sequence
+- Drift across a full day of operation, thermal cycling included
+- Sensitivity of your detector's output to a deliberately perturbed extrinsic
+
+<Figure
+  src="/media/blog/calibration-is-the-whole-game/calibration-is-the-whole-game-02.jpg"
+  caption="Placeholder caption without a heading — captions are optional on either axis."
+/>
+
+Placeholder closing paragraph.
