@@ -14,8 +14,14 @@ function shuffle(items) {
 
 /**
  * Renders `prefix` followed by a term that cycles through `terms` in a random
- * order. The width is reserved by an invisible copy of the longest term so the
- * line never reflows mid-cycle.
+ * order.
+ *
+ * Every term is rendered into the same CSS grid cell, with the inactive ones
+ * hidden via `visibility` so they still contribute to layout. That sizes the
+ * box to the widest and tallest term at the current viewport width, so the
+ * line never reflows mid-cycle — and terms stay free to wrap, which matters on
+ * phones where "simultaneous localization and mapping (SLAM)" is far wider
+ * than the screen.
  */
 export default function RotatingText({ prefix, terms, className = '' }) {
   const order = useMemo(() => shuffle(terms), [terms])
@@ -36,27 +42,28 @@ export default function RotatingText({ prefix, terms, className = '' }) {
     return () => window.clearInterval(timer)
   }, [order])
 
-  const longest = useMemo(
-    () => terms.reduce((best, term) => (term.length > best.length ? term : best), ''),
-    [terms],
-  )
+  const current = order[index]
 
   return (
     <p className={`font-display text-xl leading-snug sm:text-2xl ${className}`}>
       <span className="text-muted">{prefix} </span>
-      <span className="relative inline-block align-bottom">
-        {/* Sets the box width to the widest term; never shown. */}
-        <span aria-hidden="true" className="invisible whitespace-nowrap">
-          {longest}
-        </span>
-        <span
-          aria-live="polite"
-          className={`absolute inset-0 whitespace-nowrap text-accent transition-all duration-200 ${
-            visible ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'
-          }`}
-        >
-          {order[index]}
-        </span>
+      <span className="inline-grid max-w-full align-top">
+        {order.map((term) => {
+          const isCurrent = term === current
+          return (
+            <span
+              key={term}
+              aria-hidden={isCurrent ? undefined : 'true'}
+              className={`col-start-1 row-start-1 text-accent transition-all duration-200 ${
+                isCurrent && visible
+                  ? 'translate-y-0 opacity-100'
+                  : '-translate-y-1 opacity-0'
+              } ${isCurrent ? '' : 'invisible'}`}
+            >
+              {term}
+            </span>
+          )
+        })}
       </span>
     </p>
   )

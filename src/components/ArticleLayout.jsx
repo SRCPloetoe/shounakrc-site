@@ -36,10 +36,14 @@ export function ArticleLayout({ children, className = '' }) {
 
     const wrap = wrapRef.current
     const body = bodyRef.current
+    // Reached through the wrapper rather than the `rail` state value: this
+    // effect writes to the element, and state values must not be mutated.
+    const column = wrap.querySelector('[data-margin-rail]')
+    if (!column) return
 
     const align = () => {
       const wrapTop = wrap.getBoundingClientRect().top
-      const items = [...rail.querySelectorAll('[data-margin-item]')]
+      const items = [...column.querySelectorAll('[data-margin-item]')]
 
       const placed = items
         .map((item) => {
@@ -52,11 +56,21 @@ export function ArticleLayout({ children, className = '' }) {
         .sort((a, b) => a.top - b.top)
 
       let cursor = 0
+      let bottom = 0
       for (const { item, top } of placed) {
         const resolved = Math.max(top, cursor)
         item.style.top = `${resolved}px`
-        cursor = resolved + item.offsetHeight + GAP
+        bottom = resolved + item.offsetHeight
+        cursor = bottom + GAP
       }
+
+      // The items are absolutely positioned, so the rail has no height of its
+      // own. Without this the grid row is only as tall as the prose and a
+      // margin item anchored near the end overlaps whatever follows the
+      // article. Setting it here (rather than reserving space in CSS) keeps
+      // the reserved height exact.
+      const reserved = `${Math.ceil(bottom)}px`
+      if (column.style.minHeight !== reserved) column.style.minHeight = reserved
     }
 
     align()
@@ -64,7 +78,7 @@ export function ArticleLayout({ children, className = '' }) {
     // Re-align whenever the prose reflows: resize, font swap, image loads.
     const observer = new ResizeObserver(align)
     observer.observe(body)
-    observer.observe(rail)
+    observer.observe(column)
 
     window.addEventListener('resize', align)
     document.fonts?.ready.then(align).catch(() => {})
@@ -88,7 +102,12 @@ export function ArticleLayout({ children, className = '' }) {
         <div ref={bodyRef} className="prose-site min-w-0">
           {children}
         </div>
-        <div ref={railRef} className="relative hidden lg:block" aria-hidden="false" />
+        <div
+          ref={railRef}
+          data-margin-rail=""
+          className="relative hidden lg:block"
+          aria-hidden="false"
+        />
       </div>
     </MarginContext.Provider>
   )

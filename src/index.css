@@ -14,6 +14,7 @@
   --color-ink: #ece9e3;
   --color-muted: #a09a91;
   --color-faint: #6f6a63;
+  --color-body: #d6d2cb;
   --color-accent: #e35436;
   --color-accent-dim: #b53f26;
 
@@ -43,9 +44,39 @@
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Light theme. Tailwind v4 utilities compile to var(--color-*), so redefining
+   the tokens here re-themes every utility — no dark: variants anywhere.
+   The theme is set on <html data-theme> by the inline script in index.html
+   (before first paint, so there's no flash) and toggled from the navbar.
+--------------------------------------------------------------------------- */
+:root[data-theme='light'] {
+  --color-ground: #faf8f5;
+  --color-panel: #ffffff;
+  --color-raised: #f2efe9;
+  --color-edge: #e3ded5;
+  --color-edge-strong: #c9c1b5;
+  --color-ink: #1a1815;
+  --color-muted: #55504a;
+  --color-faint: #837b71;
+  --color-body: #33302c;
+  /* Darker than the dark-mode accent: #e35436 on near-white is too low
+     contrast for body-size link text. */
+  --color-accent: #c2401f;
+  --color-accent-dim: #9c3418;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+  }
+
+  /* Safety net: nothing should ever scroll the page sideways on a phone. Uses
+     `clip` rather than `hidden` so no scroll container is created and the
+     sticky navbar keeps working. */
+  html,
+  body {
+    overflow-x: clip;
   }
 
   body {
@@ -53,6 +84,9 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
   ::selection {
@@ -107,7 +141,7 @@
   .prose-site {
     font-size: 1.0625rem;
     line-height: 1.75;
-    color: #d6d2cb;
+    color: var(--color-body);
   }
   .prose-site > * + * {
     margin-top: 1.25em;

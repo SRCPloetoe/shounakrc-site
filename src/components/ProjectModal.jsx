@@ -41,7 +41,7 @@ export default function ProjectModal({ project, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ground/80 p-4 backdrop-blur-sm sm:p-8"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-x-hidden overflow-y-auto bg-ground/80 p-4 backdrop-blur-sm sm:p-8"
       role="presentation"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
@@ -87,7 +87,10 @@ export default function ProjectModal({ project, onClose }) {
               className="mb-5"
             />
 
-            <div className="max-h-[38vh] overflow-y-auto pr-2 lg:max-h-[45vh]">
+            {/* The write-up gets its own scroll area only on desktop, where the
+                modal height is capped. On phones it flows and the whole
+                overlay scrolls, avoiding a scrollbar inside a scrollbar. */}
+            <div className="lg:max-h-[45vh] lg:overflow-y-auto lg:pr-2">
               <div className="prose-site text-[0.95rem]">
                 {body.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>

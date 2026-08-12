@@ -26,7 +26,7 @@ export default function About() {
             className="group mt-6 inline-flex items-center gap-2 text-sm text-accent underline-offset-4 hover:underline"
           >
             <Icon name="document" className="h-4 w-4" />
-            The one-page version
+            My CV
             <Icon
               name="arrowRight"
               className="h-4 w-4 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
@@ -37,7 +37,7 @@ export default function About() {
         <ImageSlot
           src="/media/about/portrait.jpg"
           alt="Portrait of Shounak Ray Chaudhuri"
-          className="aspect-square w-36 shrink-0 rounded-sm border border-edge sm:w-44"
+          className="aspect-square w-48 shrink-0 rounded-sm border border-edge sm:w-64"
         />
       </header>
 

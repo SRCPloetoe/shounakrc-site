@@ -4,7 +4,22 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // Runs before first paint so the page never flashes the wrong theme.
+      // Saved choice wins; otherwise follow the OS setting.
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('theme')
+          var system = window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark'
+          document.documentElement.dataset.theme = saved || system
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      })()
+    </script>
     <meta
       name="description"
       content="Shounak Ray Chaudhuri — MechE + Robotics at Caltech. Research in autonomous vehicle perception, sensor fusion, and computer vision."
