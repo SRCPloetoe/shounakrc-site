@@ -161,14 +161,10 @@ Already set up on the `github-pages` branch:
 - It builds with `VITE_BASE=/shounakrc-site/`, because a project page is served from a subpath rather than the domain root
 - It deletes `public/CNAME` before building — a CNAME in the artifact would make Pages claim `shounakrc.com` repo-wide and take the github.io URL down with it
 
-To turn it on:
+The workflow enables Pages itself (`configure-pages` with `enablement: true`) and sets the source to GitHub Actions, so there's no manual trip through Settings.
 
-- [ ] Repo → **Settings** → **Pages** → **Source** → select **GitHub Actions**
-
-**This is the step everything hinges on.** The default is the older branch-based mode, and until you switch it the workflow will build fine and then fail at the deploy step.
-
-- [ ] Settings → Pages → **Custom domain** must be **empty** at this stage. If a domain is set there, github.io redirects to it
 - [ ] Watch the run in the **Actions** tab; confirm both `build` and `deploy` jobs go green
+- [ ] Settings → Pages → **Custom domain** must stay **empty** at this stage. If a domain is set there, github.io redirects to it
 - [ ] Open `https://srcploetoe.github.io/shounakrc-site/` on a phone
 
 Redeploy any time with `git checkout github-pages && git merge master && git push`.

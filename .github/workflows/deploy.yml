@@ -44,7 +44,11 @@ jobs:
           # Project page, so the site is served from a subpath, not the root.
           VITE_BASE: /shounakrc-site/
 
+      # enablement turns Pages on and sets its source to GitHub Actions, so a
+      # fresh repo doesn't need the manual trip through Settings -> Pages.
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
