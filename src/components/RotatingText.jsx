@@ -13,8 +13,8 @@ function shuffle(items) {
 }
 
 /**
- * Renders `prefix` followed by a term that cycles through `terms` in a random
- * order.
+ * Renders an optional `prefix` followed by a term that cycles through `terms`,
+ * in a random order unless `randomize` is false.
  *
  * Every term is rendered into the same CSS grid cell, with the inactive ones
  * hidden via `visibility` so they still contribute to layout. That sizes the
@@ -23,8 +23,8 @@ function shuffle(items) {
  * phones where "simultaneous localization and mapping (SLAM)" is far wider
  * than the screen.
  */
-export default function RotatingText({ prefix, terms, className = '' }) {
-  const order = useMemo(() => shuffle(terms), [terms])
+export default function RotatingText({ prefix, terms, randomize = true, className = '' }) {
+  const order = useMemo(() => (randomize ? shuffle(terms) : [...terms]), [terms, randomize])
   const [index, setIndex] = useState(0)
   const [visible, setVisible] = useState(true)
 
@@ -46,7 +46,7 @@ export default function RotatingText({ prefix, terms, className = '' }) {
 
   return (
     <p className={`font-display text-xl leading-snug sm:text-2xl ${className}`}>
-      <span className="text-muted">{prefix} </span>
+      {prefix ? <span className="text-muted">{prefix} </span> : null}
       <span className="inline-grid max-w-full align-top">
         {order.map((term) => {
           const isCurrent = term === current

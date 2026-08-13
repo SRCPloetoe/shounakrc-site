@@ -4,10 +4,12 @@ import Icon from '../components/Icon'
 import ImageSlot from '../components/ImageSlot'
 import ObfuscatedEmail from '../components/ObfuscatedEmail'
 import Reveal from '../components/Reveal'
+import RotatingText from '../components/RotatingText'
 import { ArticleLayout } from '../components/ArticleLayout'
+import { asset } from '../lib/asset'
 import { mdxComponents } from '../components/mdxComponents'
 import AboutBody from '../content/about.mdx'
-import { aboutSocials, emails, site } from '../data/site'
+import { aboutSocials, emails, nameSpellings, site } from '../data/site'
 
 export default function About() {
   return (
@@ -17,10 +19,16 @@ export default function About() {
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             About
           </h1>
-          <p className="mt-4 max-w-xl leading-relaxed text-muted">{site.tagline}</p>
+          <RotatingText
+            prefix="I'm"
+            terms={nameSpellings}
+            randomize={false}
+            className="mt-4"
+          />
+          <p className="mt-3 max-w-xl leading-relaxed text-muted">{site.tagline}</p>
 
           <a
-            href={site.cv}
+            href={asset(site.cv)}
             target="_blank"
             rel="noreferrer"
             className="group mt-6 inline-flex items-center gap-2 text-sm text-accent underline-offset-4 hover:underline"
@@ -35,7 +43,7 @@ export default function About() {
         </div>
 
         <ImageSlot
-          src="/media/about/portrait.jpg"
+          src="/media/about/portrait.png"
           alt="Portrait of Shounak Ray Chaudhuri"
           className="aspect-square w-48 shrink-0 rounded-sm border border-edge sm:w-64"
         />

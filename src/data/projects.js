@@ -1,10 +1,10 @@
 // Projects page content. PLACEHOLDER DATA — replace with real projects.
 //
-// Images live in  public/media/projects/<slug>/<slug>-NN.jpg
+// Images live in  public/media/projects/<slug>/<slug>-NN.png
 // The first three are used on the grid card; up to 15 show in the modal.
 
 const img = (slug, n, caption) => ({
-  src: `/media/projects/${slug}/${slug}-${String(n).padStart(2, '0')}.jpg`,
+  src: `/media/projects/${slug}/${slug}-${String(n).padStart(2, '0')}.png`,
   caption,
 })
 

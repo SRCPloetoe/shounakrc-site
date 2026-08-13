@@ -23,7 +23,7 @@ Vite + React 19, JavaScript (no TypeScript). Tailwind v4, react-router-dom v7, M
 
 All tokens live in the `@theme` block of `src/index.css`; Tailwind generates utilities from them (`--color-ground` → `bg-ground`). Don't hardcode colors in components.
 
-- Palette: `ground`/`panel`/`raised` backgrounds, `edge`/`edge-strong` borders, `ink`/`muted`/`faint` text, `accent` (#e35436).
+- Palette: `ground`/`panel`/`raised` backgrounds, `edge`/`edge-strong` borders, `ink`/`muted`/`faint` text, `accent` (#ec1c24), plus `accent-dim` and `accent-bright` (hover).
 - Fonts: Inter (`font-sans`, body), Space Grotesk (`font-display`, headings/name), JetBrains Mono (`font-mono`, labels/dates/code).
 - **Corners stay sharp.** Every radius step is overridden to ≤4px, so `rounded-lg` is still nearly square. Keep it that way.
 - Animation is CSS-only: `.reveal` + `<Reveal>` for scroll-in, `animate-fade-up` for mount. All of it no-ops under `prefers-reduced-motion` — preserve that when adding more.
@@ -61,7 +61,13 @@ Addresses are never assembled into a single string. `src/data/site.js` stores `{
 
 ## Deployment
 
-GitHub Pages via `.github/workflows/deploy.yml` on push to `master`. `public/CNAME` holds the custom domain; `scripts/spa-fallback.mjs` copies `index.html` to `404.html` so client-routed deep links survive a hard refresh. Repo Settings → Pages must be set to "GitHub Actions" as the source.
+GitHub Pages via `.github/workflows/deploy.yml`, currently triggered on push to **`github-pages`** — a staging branch publishing to `https://srcploetoe.github.io/shounakrc-site/`. Only one branch may deploy, since a repo has exactly one Pages site. `scripts/spa-fallback.mjs` copies `index.html` to `404.html` so client-routed deep links survive a hard refresh. Repo Settings → Pages must be set to "GitHub Actions" as the source.
+
+**Base path.** A project page is served from a subpath, so the workflow builds with `VITE_BASE=/shounakrc-site/`; `vite.config.js` defaults to `/`. Two things have to follow that base:
+- `BrowserRouter basename={import.meta.env.BASE_URL}` in `main.jsx`.
+- Anything in `public/` referenced as a plain string — Vite never sees those, so `asset()` in `src/lib/asset.js` prefixes them. Every image goes through `ImageSlot`, which calls it; the only other callers are the two CV links. **A new hardcoded `/media/...` or `/cv.pdf` outside `ImageSlot` will 404 on the project page and work fine locally.**
+
+The workflow also deletes `public/CNAME` before building — a CNAME in the artifact makes Pages claim `shounakrc.com` repo-wide and takes the github.io URL down. Switching to the custom domain means reversing all three: trigger on `master`, drop the `VITE_BASE` env, drop the CNAME step.
 
 `public/cv.pdf` is gitignored — it's currently an unrelated placeholder PDF. Swap in the real CV and remove the `.gitignore` line to ship it.
 

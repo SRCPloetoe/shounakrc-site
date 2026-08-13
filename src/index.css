@@ -15,8 +15,9 @@
   --color-muted: #a09a91;
   --color-faint: #6f6a63;
   --color-body: #d6d2cb;
-  --color-accent: #e35436;
-  --color-accent-dim: #b53f26;
+  --color-accent: #ec1c24;
+  --color-accent-dim: #ba161c;
+  --color-accent-bright: #f4444a;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, sans-serif;
@@ -60,10 +61,13 @@
   --color-muted: #55504a;
   --color-faint: #837b71;
   --color-body: #33302c;
-  /* Darker than the dark-mode accent: #e35436 on near-white is too low
-     contrast for body-size link text. */
-  --color-accent: #c2401f;
-  --color-accent-dim: #9c3418;
+  /* Darker than the dark-mode accent: #ec1c24 on near-white is only 4.2:1,
+     too low contrast for body-size link text. This lands at 5.0:1.
+     accent-bright is the hover shade, so on a light ground it darkens rather
+     than lightens. */
+  --color-accent: #d4191f;
+  --color-accent-dim: #aa1419;
+  --color-accent-bright: #a3111a;
 }
 
 @layer base {
@@ -116,7 +120,7 @@
   }
   .link:hover {
     text-decoration: underline;
-    color: #f0714f;
+    color: var(--color-accent-bright);
   }
 
   /* Scroll-reveal: paired with useReveal(). */

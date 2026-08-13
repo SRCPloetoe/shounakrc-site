@@ -7,7 +7,9 @@ import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* basename tracks Vite's base, so the same build works at the domain root
+        and under a GitHub Pages project path like /shounakrc-site/. */}
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <App />
     </BrowserRouter>
   </StrictMode>,

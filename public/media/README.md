@@ -1,7 +1,7 @@
 # Media
 
 Drop images here. Everything under `public/` is served from the site root, so a
-file at `public/media/about/portrait.jpg` is referenced as `/media/about/portrait.jpg`.
+file at `public/media/about/portrait.png` is referenced as `/media/about/portrait.png`.
 
 Any image slot whose file is missing renders as a dashed placeholder printing
 the exact path it wants — so you can always see where a file belongs.
@@ -12,12 +12,12 @@ Two-digit, zero-padded, ordered: `NN` starts at `01` and matches carousel order.
 
 | Location | Pattern | Example |
 | --- | --- | --- |
-| Home carousel | `home/carousel/home-carousel-NN.jpg` | `home-carousel-01.jpg` |
-| Research project | `research/<slug>/<slug>-NN.jpg` | `research/slam-loop-closure/slam-loop-closure-03.jpg` |
-| Project | `projects/<slug>/<slug>-NN.jpg` | `projects/fpv-drone-frame/fpv-drone-frame-02.jpg` |
-| Blog figure | `blog/<slug>/<slug>-NN.jpg` | `blog/reading-a-point-cloud/reading-a-point-cloud-01.jpg` |
-| About figure | `about/about-NN.jpg` | `about/about-02.jpg` |
-| About portrait | `about/portrait.jpg` | — |
+| Home carousel | `home/carousel/home-carousel-NN.png` | `home-carousel-01.png` |
+| Research project | `research/<slug>/<slug>-NN.png` | `research/slam-loop-closure/slam-loop-closure-03.png` |
+| Project | `projects/<slug>/<slug>-NN.png` | `projects/fpv-drone-frame/fpv-drone-frame-02.png` |
+| Blog figure | `blog/<slug>/<slug>-NN.png` | `blog/reading-a-point-cloud/reading-a-point-cloud-01.png` |
+| About figure | `about/about-NN.png` | `about/about-02.png` |
+| About portrait | `about/portrait.png` | — |
 
 The `<slug>` always matches the project's `slug` in `src/data/` or the MDX
 filename in `src/content/blog/`.
@@ -27,8 +27,8 @@ filename in `src/content/blog/`.
 - **Aspect ratio:** 4:3 landscape for every carousel and figure slot. The
   portrait is square. Other ratios get cropped to fill, centered.
 - **Size:** ~1600×1200 is plenty; the largest slot on the site is ~800px wide.
-- **Type:** `.jpg` for photos, `.png` for figures and screenshots with text. If
-  you use `.png`, update the extension in the matching data file.
+- **Type:** `.png` everywhere — every path on the site expects it. If you use a
+  different extension, update it in the matching data file too.
 
 ## Adding images
 

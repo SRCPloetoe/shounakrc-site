@@ -8,6 +8,18 @@ export const site = {
   cv: '/cv.pdf',
 }
 
+/**
+ * Rotated after the static "I'm" on the About page. Cycled in order, so this
+ * array is the display order, not a set. Spanish shares the Latin spelling, so
+ * it is covered by the first entry rather than repeated — RotatingText keys
+ * terms by their text and cannot hold duplicates.
+ */
+export const nameSpellings = [
+  'Shounak Ray Chaudhuri',
+  'শৌনক রায় চৌধুরী',
+  'शौनक राय चौधुरी',
+]
+
 /** Shown in the site-wide footer. */
 export const footerSocials = [
   { icon: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/shounakrc/' },

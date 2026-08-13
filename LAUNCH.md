@@ -22,7 +22,7 @@ Filenames are zero-padded and sequential: `-01`, `-02`, … Captions live in the
 
 ### Home carousel — 12 slots
 
-`public/media/home/carousel/home-carousel-NN.jpg` — `01` through `12`
+`public/media/home/carousel/home-carousel-NN.png` — `01` through `12`
 
 - [ ] Add 12 images (the brief called for 10–15; to change the count, edit the list in `src/data/home.js`)
 - [ ] Rewrite all 12 captions in `src/data/home.js`
@@ -31,7 +31,7 @@ These are the first thing anyone sees. Photos of you doing things — presenting
 
 ### Research — 14 slots
 
-`public/media/research/<slug>/<slug>-NN.jpg`
+`public/media/research/<slug>/<slug>-NN.png`
 
 - [ ] `lidar-camera-fusion` — 5 images
 - [ ] `adverse-weather-detection` — 3 images
@@ -42,7 +42,7 @@ The **first three** of each appear on the grid card, so make those the strongest
 
 ### Projects — 12 slots
 
-`public/media/projects/<slug>/<slug>-NN.jpg`
+`public/media/projects/<slug>/<slug>-NN.png`
 
 - [ ] `cnc-fixture-toolkit` — 3 images
 - [ ] `beamng-scenario-suite` — 3 images
@@ -51,7 +51,7 @@ The **first three** of each appear on the grid card, so make those the strongest
 
 ### Blog figures — 5 slots
 
-`public/media/blog/<slug>/<slug>-NN.jpg`
+`public/media/blog/<slug>/<slug>-NN.png`
 
 - [ ] `reading-a-point-cloud` — 2 figures
 - [ ] `calibration-is-the-whole-game` — 2 figures
@@ -59,10 +59,10 @@ The **first three** of each appear on the grid card, so make those the strongest
 
 ### About — 4 slots
 
-- [ ] `public/media/about/portrait.jpg` — **square**, not 4:3
-- [ ] `public/media/about/about-01.jpg`
-- [ ] `public/media/about/about-02.jpg`
-- [ ] `public/media/about/about-03.jpg`
+- [ ] `public/media/about/portrait.png` — **square**, not 4:3
+- [ ] `public/media/about/about-01.png`
+- [ ] `public/media/about/about-02.png`
+- [ ] `public/media/about/about-03.png`
 
 > **Using PNG instead of JPG?** Update the extension in the matching data file or `<Figure src>` — the path is written out explicitly, it isn't guessed.
 
@@ -149,23 +149,39 @@ To add a post: create the `.mdx` file, add the entry to `posts.js`, create `publ
 
 ---
 
-## Phase 4 — Deploy to GitHub Pages
+## Phase 4 — Deploy
 
-Already committed and working: the Actions workflow (`.github/workflows/deploy.yml`), `public/CNAME` containing `shounakrc.com`, and the `404.html` SPA fallback that keeps deep links like `/blog/some-post` working on refresh.
+Two stages: a **staging site** on github.io you can open on a phone and send to friends, and the **custom domain** later. A repo has exactly one Pages site, so these are sequential, not parallel — the staging site goes away when you cut over.
 
-### 4a. Push
+### 4a. Staging — `https://srcploetoe.github.io/shounakrc-site/`
 
-- [ ] `git push` — the branch `site-rebuild` is already on GitHub; local `master` is one commit ahead of `origin/master`
+Already set up on the `github-pages` branch:
 
-The workflow runs on any push to `master`.
+- The workflow triggers on pushes to `github-pages` only, so `master` no longer deploys anything
+- It builds with `VITE_BASE=/shounakrc-site/`, because a project page is served from a subpath rather than the domain root
+- It deletes `public/CNAME` before building — a CNAME in the artifact would make Pages claim `shounakrc.com` repo-wide and take the github.io URL down with it
 
-### 4b. Turn on Pages
+To turn it on:
 
 - [ ] Repo → **Settings** → **Pages** → **Source** → select **GitHub Actions**
 
 **This is the step everything hinges on.** The default is the older branch-based mode, and until you switch it the workflow will build fine and then fail at the deploy step.
 
+- [ ] Settings → Pages → **Custom domain** must be **empty** at this stage. If a domain is set there, github.io redirects to it
 - [ ] Watch the run in the **Actions** tab; confirm both `build` and `deploy` jobs go green
+- [ ] Open `https://srcploetoe.github.io/shounakrc-site/` on a phone
+
+Redeploy any time with `git checkout github-pages && git merge master && git push`.
+
+> The **CV link 404s** on the staging site — `public/cv.pdf` is gitignored, so it never reaches the build. That's Phase 3's job. Everything else works.
+
+### 4b. Cutting over to shounakrc.com
+
+Three edits, all in `.github/workflows/deploy.yml`, then merge to `master`:
+
+- [ ] Trigger on `branches: [master]` instead of `[github-pages]`
+- [ ] Delete the `VITE_BASE` env under `npm run build` — base falls back to `/`
+- [ ] Delete the "Drop the custom-domain CNAME" step so `public/CNAME` ships again
 
 ### 4c. DNS for the custom domain
 
@@ -229,14 +245,15 @@ At your domain registrar, for the apex `shounakrc.com`, create four **A** record
 
 1. Add an object to the array in `src/data/research.js` or `src/data/projects.js`
 2. Create `public/media/<research|projects>/<slug>/`
-3. Drop in images named `<slug>-01.jpg` onward
+3. Drop in images named `<slug>-01.png` onward
 
 The grid, card, and modal all pick it up. No component changes.
 
 ### Things that will bite you
 
 - **Renaming a `slug`** breaks its image paths and, for blog posts, its URL. Rename the media folder and the `.mdx` file to match
-- **Image extension must match the data file** — `.png` files with `.jpg` in the path silently render as placeholders
+- **Image extension must match the data file** — the site expects `.png`; a `.jpg` file at a `.png` path silently renders as a placeholder
 - **Footnote numbers are manual** — reordering paragraphs doesn't renumber them
 - **Dark Reader** (installed in your Chrome) repaints the site regardless of theme. Disable it for the site when checking colors
+- **Hardcoded `/media/...` or `/cv.pdf` paths outside `ImageSlot`** work locally and 404 on the staging site, which is served from `/shounakrc-site/`. Wrap them in `asset()` from `src/lib/asset.js`
 - **Fonts load from Google Fonts**, so first paint depends on an external request. Say the word if you'd rather self-host them

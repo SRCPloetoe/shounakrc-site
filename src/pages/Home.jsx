@@ -4,10 +4,11 @@ import Reveal from '../components/Reveal'
 import { ButtonAnchor, ButtonLink } from '../components/Button'
 import { heroSlides } from '../data/home'
 import { site } from '../data/site'
+import { asset } from '../lib/asset'
 
 export default function Home() {
   return (
-    <Container className="py-16 sm:py-24">
+    <Container className="pt-8 pb-6 sm:pt-12 sm:pb-8">
       <section className="animate-fade-up">
         <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
           {site.name}
@@ -32,7 +33,7 @@ export default function Home() {
           My research
         </ButtonLink>
         <ButtonLink to="/projects">My projects</ButtonLink>
-        <ButtonAnchor href={site.cv} icon="download">
+        <ButtonAnchor href={asset(site.cv)} icon="download">
           Download CV
         </ButtonAnchor>
         <ButtonLink to="/about">About me</ButtonLink>
