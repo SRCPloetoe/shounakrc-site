@@ -33,10 +33,10 @@ These are the first thing anyone sees. Photos of you doing things — presenting
 
 `public/media/research/<slug>/<slug>-NN.png`
 
-- [ ] `lidar-camera-fusion` — 5 images
-- [ ] `adverse-weather-detection` — 3 images
-- [ ] `slam-loop-closure` — 3 images
-- [ ] `pedestrian-intent` — 3 images
+- [ ] `research-1` — 5 images
+- [ ] `research-2` — 3 images
+- [ ] `research-3` — 3 images
+- [ ] `research-4` — 3 images
 
 The **first three** of each appear on the grid card, so make those the strongest. The modal shows up to 15 — add more by appending to the `images` array in `src/data/research.js`.
 
@@ -44,10 +44,10 @@ The **first three** of each appear on the grid card, so make those the strongest
 
 `public/media/projects/<slug>/<slug>-NN.png`
 
-- [ ] `cnc-fixture-toolkit` — 3 images
-- [ ] `beamng-scenario-suite` — 3 images
-- [ ] `fpv-drone-frame` — 3 images
-- [ ] `telemetry-dashboard` — 3 images
+- [ ] `project-1` — 3 images
+- [ ] `project-2` — 3 images
+- [ ] `project-3` — 3 images
+- [ ] `project-4` — 3 images
 
 ### Blog figures — 5 slots
 

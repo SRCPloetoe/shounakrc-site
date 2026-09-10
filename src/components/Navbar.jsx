@@ -19,7 +19,7 @@ export default function Navbar() {
   const close = () => setOpen(false)
 
   return (
-    <header className="sticky top-0 z-40 border-b border-edge bg-ground/85 backdrop-blur-sm after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-accent/35">
+    <header className="sticky top-9 z-40 border-b border-edge bg-ground/85 backdrop-blur-sm after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-accent/35">
       <Container>
         <nav className="flex h-16 items-center justify-between gap-4">
           <Link

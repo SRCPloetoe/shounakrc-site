@@ -19,7 +19,7 @@ export default function Research() {
       </header>
 
       <div className="mt-12">
-        <ProjectGrid projects={researchProjects} />
+        <ProjectGrid projects={researchProjects.filter((project) => project.visible)} />
       </div>
 
       <Collaborate fields="perception, sensor fusion, and autonomy" />

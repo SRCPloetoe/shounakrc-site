@@ -15,7 +15,7 @@ export default function Projects() {
       </header>
 
       <div className="mt-12">
-        <ProjectGrid projects={projects} />
+        <ProjectGrid projects={projects.filter((project) => project.visible)} />
       </div>
 
       <Collaborate fields="hardware, simulation, and tooling" />

@@ -2,11 +2,11 @@ import Carousel from './Carousel'
 import Icon from './Icon'
 
 /**
- * Grid card: a small 3-image carousel, title, one-line blurb, a paper link if
+ * Grid card: an image carousel, title, one-line blurb, a paper link if
  * the work is published, and a "Learn more" trigger that opens the full modal.
  */
 export default function ProjectCard({ project, onOpen }) {
-  const cardImages = (project.cardImages ?? project.images ?? []).slice(0, 3)
+  const cardImages = project.cardImages ?? project.images ?? []
 
   return (
     <article className="flex h-full flex-col rounded-sm border border-edge bg-panel p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-edge-strong">
@@ -39,7 +39,7 @@ export default function ProjectCard({ project, onOpen }) {
         <button
           type="button"
           onClick={() => onOpen(project)}
-          className="mt-4 self-start text-sm text-accent underline-offset-4 transition-colors duration-200 hover:underline"
+          className="mt-auto self-start pt-4 text-sm text-accent underline-offset-4 transition-colors duration-200 hover:underline"
         >
           Learn more
         </button>

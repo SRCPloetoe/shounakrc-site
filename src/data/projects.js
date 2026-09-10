@@ -16,7 +16,8 @@ const lorem = [
 
 export const projects = [
   {
-    slug: 'cnc-fixture-toolkit',
+    slug: 'project-1',
+    visible: true,
     title: 'Modular CNC Fixture Toolkit',
     subtitle: 'Placeholder subtitle — personal build',
     blurb: 'A parametric workholding system for small-batch aluminum parts on a benchtop mill.',
@@ -32,14 +33,15 @@ export const projects = [
     summary:
       'A placeholder overview of roughly fifty words. Say what the thing is, who it is for, and what makes the design choice non-obvious. For hardware, material and tolerance decisions are usually the interesting part.',
     images: [
-      img('cnc-fixture-toolkit', 1, 'Placeholder caption — assembled fixture on the table.'),
-      img('cnc-fixture-toolkit', 2, 'Placeholder caption — CAM toolpath preview.'),
-      img('cnc-fixture-toolkit', 3, 'Placeholder caption — finished part, first article.'),
+      img('project-1', 1, 'Placeholder caption — assembled fixture on the table.'),
+      img('project-1', 2, 'Placeholder caption — CAM toolpath preview.'),
+      img('project-1', 3, 'Placeholder caption — finished part, first article.'),
     ],
     body: lorem,
   },
   {
-    slug: 'beamng-scenario-suite',
+    slug: 'project-2',
+    visible: false,
     title: 'BeamNG Scenario Suite',
     subtitle: 'Placeholder subtitle — simulation tooling',
     blurb: 'Scripted edge-case driving scenarios for stress-testing perception stacks in simulation.',
@@ -55,14 +57,15 @@ export const projects = [
     summary:
       'A placeholder overview of roughly fifty words. Describe the scenario grammar, how many cases it generates, and what class of bug it surfaced that manual testing missed.',
     images: [
-      img('beamng-scenario-suite', 1, 'Placeholder caption — scenario editor view.'),
-      img('beamng-scenario-suite', 2, 'Placeholder caption — cut-in event at speed.'),
-      img('beamng-scenario-suite', 3, 'Placeholder caption — batch run summary output.'),
+      img('project-2', 1, 'Placeholder caption — scenario editor view.'),
+      img('project-2', 2, 'Placeholder caption — cut-in event at speed.'),
+      img('project-2', 3, 'Placeholder caption — batch run summary output.'),
     ],
     body: lorem,
   },
   {
-    slug: 'fpv-drone-frame',
+    slug: 'project-3',
+    visible: false,
     title: 'FPV Drone Frame Revision',
     subtitle: 'Placeholder subtitle — personal build',
     blurb: 'Iterating a carbon frame for stiffness and crash survivability without adding mass.',
@@ -75,14 +78,15 @@ export const projects = [
     summary:
       'A placeholder overview of roughly fifty words. Frame revisions are a good place to show quantitative iteration: mass, deflection under load, and how many crashes each version survived before delamination.',
     images: [
-      img('fpv-drone-frame', 1, 'Placeholder caption — revision 3 vs. revision 4 arms.'),
-      img('fpv-drone-frame', 2, 'Placeholder caption — FEA deflection plot.'),
-      img('fpv-drone-frame', 3, 'Placeholder caption — assembled quad, ready to fly.'),
+      img('project-3', 1, 'Placeholder caption — revision 3 vs. revision 4 arms.'),
+      img('project-3', 2, 'Placeholder caption — FEA deflection plot.'),
+      img('project-3', 3, 'Placeholder caption — assembled quad, ready to fly.'),
     ],
     body: lorem,
   },
   {
-    slug: 'telemetry-dashboard',
+    slug: 'project-4',
+    visible: false,
     title: 'Live Telemetry Dashboard',
     subtitle: 'Placeholder subtitle — software',
     blurb: 'A browser dashboard streaming vehicle telemetry with sub-second latency over websockets.',
@@ -98,9 +102,9 @@ export const projects = [
     summary:
       'A placeholder overview of roughly fifty words. For software, the interesting part is usually the constraint: the update rate you had to hit, the payload size you had to fit in, or the device it had to run on.',
     images: [
-      img('telemetry-dashboard', 1, 'Placeholder caption — main dashboard view.'),
-      img('telemetry-dashboard', 2, 'Placeholder caption — latency profiling under load.'),
-      img('telemetry-dashboard', 3, 'Placeholder caption — mobile layout.'),
+      img('project-4', 1, 'Placeholder caption — main dashboard view.'),
+      img('project-4', 2, 'Placeholder caption — latency profiling under load.'),
+      img('project-4', 3, 'Placeholder caption — mobile layout.'),
     ],
     body: lorem,
   },

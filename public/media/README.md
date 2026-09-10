@@ -13,8 +13,8 @@ Two-digit, zero-padded, ordered: `NN` starts at `01` and matches carousel order.
 | Location | Pattern | Example |
 | --- | --- | --- |
 | Home carousel | `home/carousel/home-carousel-NN.png` | `home-carousel-01.png` |
-| Research project | `research/<slug>/<slug>-NN.png` | `research/slam-loop-closure/slam-loop-closure-03.png` |
-| Project | `projects/<slug>/<slug>-NN.png` | `projects/fpv-drone-frame/fpv-drone-frame-02.png` |
+| Research project | `research/<slug>/<slug>-NN.png` | `research/research-3/research-3-03.png` |
+| Project | `projects/<slug>/<slug>-NN.png` | `projects/project-3/project-3-02.png` |
 | Blog figure | `blog/<slug>/<slug>-NN.png` | `blog/reading-a-point-cloud/reading-a-point-cloud-01.png` |
 | About figure | `about/about-NN.png` | `about/about-02.png` |
 | About portrait | `about/portrait.png` | — |

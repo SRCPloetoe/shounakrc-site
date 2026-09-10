@@ -77,8 +77,7 @@ export default function About() {
         <div className="mt-10">
           <h2 className="font-display text-xl font-semibold text-ink">Get in touch</h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-            Email is the surest way to reach me — school first, personal if it&apos;s not
-            academic.
+            Please use my school email for research or academic inquiries and my personal email for everything else, and include a concise subject line that tells me what your email is for.
           </p>
 
           <dl className="mt-4 space-y-2 text-sm">

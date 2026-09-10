@@ -97,6 +97,14 @@ const UI_ICONS = {
       'M9 17h4',
     ],
   },
+  filePlus: {
+    paths: [
+      'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z',
+      'M14 3v5h5',
+      'M12 12.5v5',
+      'M9.5 15h5',
+    ],
+  },
   external: {
     paths: [
       'M14 4h6v6',

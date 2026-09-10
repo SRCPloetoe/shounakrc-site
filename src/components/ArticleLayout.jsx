@@ -144,7 +144,7 @@ export function Figure({ src, alt = '', heading, caption, children }) {
         <ImageSlot
           src={src}
           alt={alt || caption || heading || ''}
-          className="aspect-[4/3] w-full rounded-sm border border-edge object-cover"
+          className="aspect-[4/3] w-full rounded-sm border border-edge object-contain"
         />
         {heading ? (
           <figcaption className="mt-2 font-display text-sm font-semibold text-ink">

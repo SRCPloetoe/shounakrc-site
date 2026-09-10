@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ComingSoonCard from './ComingSoonCard'
 import ProjectCard from './ProjectCard'
 import ProjectModal from './ProjectModal'
 import Reveal from './Reveal'
@@ -15,6 +16,10 @@ export default function ProjectGrid({ projects }) {
             <ProjectCard project={project} onOpen={setActive} />
           </Reveal>
         ))}
+
+        <Reveal delay={(projects.length % 3) * 80}>
+          <ComingSoonCard />
+        </Reveal>
       </div>
 
       <ProjectModal project={active} onClose={() => setActive(null)} />

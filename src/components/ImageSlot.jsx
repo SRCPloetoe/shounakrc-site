@@ -31,7 +31,7 @@ export default function ImageSlot({ src, alt = '', className = '', imgClassName 
       loading="lazy"
       decoding="async"
       onError={() => setFailed(true)}
-      className={`object-cover ${className} ${imgClassName}`}
+      className={`bg-panel object-contain ${className} ${imgClassName}`}
     />
   )
 }
