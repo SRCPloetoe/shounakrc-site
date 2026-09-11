@@ -56,3 +56,12 @@ export function formatDate(iso) {
     day: 'numeric',
   })
 }
+
+/** { monthDay: 'May 18', year: '2026' }, for the two-line date in the blog list. */
+export function formatDateParts(iso) {
+  const date = new Date(`${iso}T12:00:00`)
+  return {
+    monthDay: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    year: date.toLocaleDateString('en-US', { year: 'numeric' }),
+  }
+}

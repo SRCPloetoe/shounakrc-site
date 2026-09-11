@@ -20,14 +20,22 @@ export default function Carousel({
   showCounter = false,
   className = '',
   rounded = 'rounded-sm',
+  aspect = '4/3',
+  frameRef,
+  randomStartMax,
 }) {
-  const [index, setIndex] = useState(0)
+  const count = images.length
+
+  // Only when a caller opts in (e.g. the home hero) — picks once per mount,
+  // among the first `randomStartMax` slides, and advances normally from there.
+  const [index, setIndex] = useState(() => {
+    if (!randomStartMax || count === 0) return 0
+    return Math.floor(Math.random() * Math.min(randomStartMax, count))
+  })
   const [paused, setPaused] = useState(false)
   const [playing, setPlaying] = useState(autoplay)
   const dragStart = useRef(null)
   const labelId = useId()
-
-  const count = images.length
   const go = useCallback((next) => setIndex(((next % count) + count) % count), [count])
   const prev = useCallback(() => go(index - 1), [go, index])
   const next = useCallback(() => go(index + 1), [go, index])
@@ -72,8 +80,16 @@ export default function Carousel({
     else prev()
   }
 
+  const onPointerCancel = () => {
+    dragStart.current = null
+  }
+
   if (count === 0) {
-    return <div className={`aspect-[4/3] w-full ${className}`}><ImageSlot className="h-full w-full" /></div>
+    return (
+      <div ref={frameRef} className={`w-full ${className}`} style={{ aspectRatio: aspect }}>
+        <ImageSlot className="h-full w-full" />
+      </div>
+    )
   }
 
   const current = images[index]
@@ -96,9 +112,12 @@ export default function Carousel({
       </span>
 
       <div
-        className={`relative aspect-[4/3] w-full overflow-hidden border border-edge bg-panel ${rounded}`}
+        ref={frameRef}
+        className={`relative w-full touch-pan-y overflow-hidden border border-edge bg-panel select-none ${rounded}`}
+        style={{ aspectRatio: aspect }}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
       >
         <div
           className="flex h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"

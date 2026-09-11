@@ -7,16 +7,14 @@ const slide = (n, caption) => ({
 })
 
 export const heroSlides = [
-  slide(1, 'Placeholder caption — presenting at a conference.'),
-  slide(2, 'Placeholder caption — in the lab with the sensor rig.'),
-  slide(3, 'Placeholder caption — testing on the vehicle.'),
-  slide(4, 'Placeholder caption — team photo after the competition.'),
-  slide(5, 'Placeholder caption — machining a part in the shop.'),
-  slide(6, 'Placeholder caption — poster session.'),
-  slide(7, 'Placeholder caption — field testing at dawn.'),
-  slide(8, 'Placeholder caption — debugging the perception stack.'),
-  slide(9, 'Placeholder caption — presenting to the research group.'),
-  slide(10, 'Placeholder caption — drone build, mid-assembly.'),
-  slide(11, 'Placeholder caption — on campus at Caltech.'),
-  slide(12, 'Placeholder caption — workshop with collaborators.'),
+  slide(1, ''),
+  slide(2, '2026 International Science and Engineering Fair (ISEF) in Phoenix, AZ'),
+  slide(3, '2026 IEEE Vehicular Technology Conference (Fall) in Boston, MA'),
+  slide(4, '2026 Greater San Diego Science and Engineering Fair (GSDSEF)'),
+  slide(5, 'Portrait at Graduation from Francis Parker School'),
+  slide(6, 'Won the 2nd Grand Award at ISEF 2026'),
+  slide(7, 'Testing traffic safety project in Chula Vista, CA'),
+  slide(8, 'Qualifying for the 2025 CHSSA speech and debate state tournament'),
+  slide(9, 'Teaching a Project NexTech class in San Diego, CA'),
+  slide(10, 'Giving a speech to a large group'),
 ]

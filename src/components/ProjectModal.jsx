@@ -101,6 +101,8 @@ export default function ProjectModal({ project, onClose }) {
 
           {/* Right: metadata rail */}
           <div className="flex min-w-0 flex-col gap-6 lg:border-l lg:border-edge lg:pl-6">
+            {project.dateRange ? <MetaBlock label="When">{project.dateRange}</MetaBlock> : null}
+
             <MetaBlock label="Where">
               {project.location ? <p>{project.location}</p> : null}
               {project.lab ? <p className="text-faint">{project.lab}</p> : null}

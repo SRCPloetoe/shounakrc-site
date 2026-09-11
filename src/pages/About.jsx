@@ -13,7 +13,7 @@ import { aboutSocials, emails, nameSpellings, site } from '../data/site'
 
 export default function About() {
   return (
-    <Container className="py-14 sm:py-20">
+    <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <header className="animate-fade-up flex flex-col-reverse gap-8 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">

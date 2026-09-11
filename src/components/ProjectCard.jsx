@@ -34,6 +34,12 @@ export default function ProjectCard({ project, onOpen }) {
           ) : null}
         </div>
 
+        {project.dateRange || project.institution ? (
+          <p className="mt-1 font-mono text-[11px] text-faint">
+            {[project.dateRange, project.institution].filter(Boolean).join(' · ')}
+          </p>
+        ) : null}
+
         <p className="mt-2 text-sm leading-relaxed text-muted">{project.blurb}</p>
 
         <button

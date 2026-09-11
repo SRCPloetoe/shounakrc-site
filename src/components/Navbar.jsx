@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import Container from './Container'
 import Icon from './Icon'
@@ -14,12 +14,57 @@ const linkClass = ({ isActive }) =>
     isActive ? 'text-accent after:scale-x-100' : 'text-muted hover:text-ink',
   ].join(' ')
 
-export default function Navbar() {
+const DESKTOP_QUERY = '(min-width: 1024px)'
+
+/**
+ * Hide-on-scroll-down / show-on-scroll-up, desktop only, and only when there's
+ * no announcement bar pinning the navbar below it (see `hideOnScroll` prop).
+ * Any upward scroll reveals it immediately, even mid-page.
+ */
+function useHideOnScroll(enabled, topOffset) {
+  const [hidden, setHidden] = useState(false)
+  const lastY = useRef(0)
+
+  useEffect(() => {
+    if (!enabled) return
+
+    lastY.current = window.scrollY
+
+    const onScroll = () => {
+      if (!window.matchMedia(DESKTOP_QUERY).matches) {
+        setHidden(false)
+        return
+      }
+      const y = window.scrollY
+      const delta = y - lastY.current
+      lastY.current = y
+
+      if (y <= topOffset + 4 || delta < -2) {
+        setHidden(false)
+      } else if (delta > 4) {
+        setHidden(true)
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [enabled, topOffset])
+
+  return enabled && hidden
+}
+
+export default function Navbar({ stickyOffset = 36, hideOnScroll = false }) {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  const isHidden = useHideOnScroll(hideOnScroll, stickyOffset)
 
   return (
-    <header className="sticky top-9 z-40 border-b border-edge bg-ground/85 backdrop-blur-sm after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-accent/35">
+    <header
+      className={`sticky z-40 border-b border-edge bg-ground/85 backdrop-blur-sm transition-transform duration-300 after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-accent/35 ${
+        isHidden ? '-translate-y-full' : 'translate-y-0'
+      }`}
+      style={{ top: stickyOffset }}
+    >
       <Container>
         <nav className="flex h-16 items-center justify-between gap-4">
           <Link

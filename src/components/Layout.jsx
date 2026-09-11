@@ -16,13 +16,21 @@ function ScrollToTop() {
   return null
 }
 
+// Flip to false when the site is out of development — this both drops the
+// bar and switches the navbar to hide-on-scroll-down / show-on-scroll-up.
+const SHOW_ANNOUNCEMENT = true
+
 export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
-      <AnnouncementBar />
-      <div className="h-9" aria-hidden="true" />
-      <Navbar />
+      {SHOW_ANNOUNCEMENT ? (
+        <>
+          <AnnouncementBar />
+          <div className="h-9" aria-hidden="true" />
+        </>
+      ) : null}
+      <Navbar stickyOffset={SHOW_ANNOUNCEMENT ? 36 : 0} hideOnScroll={!SHOW_ANNOUNCEMENT} />
       <main className="flex-1">
         <Outlet />
       </main>

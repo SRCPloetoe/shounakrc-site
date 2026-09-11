@@ -15,6 +15,7 @@ import {
   siInstagram,
   siJavascript,
   siLinux,
+  siLua,
   siNumpy,
   siNvidia,
   siOpencv,
@@ -26,6 +27,8 @@ import {
   siReact,
   siRos,
   siSpotify,
+  siTensorflow,
+  siUbuntu,
   siUnity,
   siUnrealengine,
   siYoutube,
@@ -79,6 +82,36 @@ const SKILL_ICONS = {
   autodesk: brand(siAutodesk),
   fusion360: brand(siAutodesk),
   solidworks: brand(siDassaultsystemes),
+  ubuntu: brand(siUbuntu),
+  tensorflow: brand(siTensorflow),
+  lua: brand(siLua),
+  // No official CUDA mark in simple-icons — CUDA is NVIDIA's platform, so it
+  // borrows the NVIDIA glyph.
+  cuda: brand(siNvidia),
+  // No Onshape mark in simple-icons either. A generic CAD/solid outline
+  // stands in until a real brand icon is available.
+  onshape: {
+    paths: [
+      'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z',
+      'M12 3v9',
+      'M4 7.5l8 4.5',
+      'M20 7.5l-8 4.5',
+    ],
+  },
+  // No BeamNG.tech mark in simple-icons either. The real logo is three
+  // differently-sized connected nodes, traced here as a stand-in.
+  beamng: {
+    viewBox: '0 0 280 280',
+    filled: true,
+    paths: [
+      'M129.8 119.3L169.6 88.6L158.6 74.2L118.8 104.9Z',
+      'M184.1 95.9L189.7 158.1L211.7 156.1L206.1 93.9Z',
+      'M163.9 178.9L135.2 166.8L129.0 181.6L157.7 193.7Z',
+      'M13 150a62 62 0 1 0 124 0a62 62 0 1 0 -124 0',
+      'M157 60a35 35 0 1 0 70 0a35 35 0 1 0 -70 0',
+      'M157 205a48 48 0 1 0 96 0a48 48 0 1 0 -96 0',
+    ],
+  },
 }
 
 // UI icons are stroked 24x24 outlines.
@@ -103,6 +136,23 @@ const UI_ICONS = {
       'M14 3v5h5',
       'M12 12.5v5',
       'M9.5 15h5',
+    ],
+  },
+  wrench: {
+    paths: [
+      'M14.5 6.5a4 4 0 0 1-5.15 5.15L4 17l3 3l5.35-5.35A4 4 0 0 1 17.5 9.5l3-3l-3-3l-3 3Z',
+    ],
+  },
+  user: {
+    paths: [
+      'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+      'M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',
+    ],
+  },
+  book: {
+    paths: [
+      'M5 4.5A2.5 2.5 0 0 1 7.5 2H19a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7.5A2.5 2.5 0 0 0 5 22V4.5Z',
+      'M5 17.5A2.5 2.5 0 0 1 7.5 15H20',
     ],
   },
   external: {
@@ -157,5 +207,10 @@ export function skillIconName(label) {
   if (key.includes('blender')) return 'blender'
   if (key.includes('react')) return 'react'
   if (key.includes('java') && !key.includes('script')) return 'java'
+  if (key.includes('ubuntu')) return 'ubuntu'
+  if (key.includes('tensorflow')) return 'tensorflow'
+  if (key.includes('cuda')) return 'cuda'
+  if (key.includes('onshape')) return 'onshape'
+  if (key.includes('beamng')) return 'beamng'
   return 'skill'
 }

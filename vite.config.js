@@ -14,6 +14,14 @@ export default defineConfig({
   // VITE_BASE=/shounakrc-site/ so the same source builds for the project page
   // at SRCPloetoe.github.io/shounakrc-site/ without a code change.
   base: process.env.VITE_BASE || '/',
+  server: {
+    // Vite's watcher can crash the whole dev server on Windows if it tries to
+    // watch a file that's still locked mid-copy — e.g. right after dropping
+    // an image into public/media. Waiting for the write to settle avoids
+    // that without excluding the directory (excluding it broke serving
+    // newly-added static files entirely).
+    watch: { awaitWriteFinish: { stabilityThreshold: 300, pollInterval: 100 } },
+  },
   plugins: [
     // MDX must run before the React plugin so it sees .mdx as JSX.
     {

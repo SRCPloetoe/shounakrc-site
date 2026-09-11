@@ -3,7 +3,7 @@
 
 export const site = {
   name: 'Shounak Ray Chaudhuri',
-  tagline: 'MechE + Robotics @ Caltech',
+  tagline: 'Mechanical Engineering + Robotics @ Caltech',
   location: 'San Diego / Pasadena, CA',
   cv: '/cv.pdf',
 }
