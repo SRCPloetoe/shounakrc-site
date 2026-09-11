@@ -1,14 +1,10 @@
 name: Deploy to GitHub Pages
 
-# Only the `github-pages` branch deploys. A repo has exactly one Pages site, so
-# letting two branches publish would mean whichever pushed last wins.
-#
-# When the custom domain launches, switch `branches` to [master], drop the
-# VITE_BASE env below (so base falls back to '/'), and delete the
-# "Drop the custom-domain CNAME" step so public/CNAME ships again.
+# A repo has exactly one Pages site, so only one branch should ever publish.
+# This deploys the custom domain (shounakrc.com) from master.
 on:
   push:
-    branches: [github-pages]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -34,15 +30,7 @@ jobs:
 
       - run: npm ci
 
-      # A CNAME file in the artifact makes Pages claim shounakrc.com for the
-      # whole repo, which would take the github.io test URL down with it.
-      - name: Drop the custom-domain CNAME
-        run: rm -f public/CNAME
-
       - run: npm run build
-        env:
-          # Project page, so the site is served from a subpath, not the root.
-          VITE_BASE: /shounakrc-site/
 
       # enablement turns Pages on and sets its source to GitHub Actions, so a
       # fresh repo doesn't need the manual trip through Settings -> Pages.
