@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import AnnouncementBar from './AnnouncementBar'
+import Backdrop from './Backdrop'
 import CursorHint from './CursorHint'
 
 /** Resets scroll on navigation, but leaves in-page #anchor jumps alone. */
@@ -23,8 +24,9 @@ const SHOW_ANNOUNCEMENT = true
 
 export default function Layout() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
       <ScrollToTop />
+      <Backdrop />
       {SHOW_ANNOUNCEMENT ? (
         <>
           <AnnouncementBar />

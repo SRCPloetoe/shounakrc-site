@@ -209,6 +209,98 @@
     }
   }
 
+  /* Backdrop: the page background (Backdrop.jsx).
+     Glows take the wordmark's red, yellow and blue, mixed into orange and
+     purple, and never its near-white. lib/glows.js places them at random along
+     both edges. Only their transform is animated, so they're never repainted. */
+  :root {
+    --glow-red: var(--color-accent);
+    --glow-orange: color-mix(in oklch, var(--color-accent) 50%, var(--color-mark-yellow));
+    --glow-blue: var(--color-mark-blue);
+    --glow-purple: color-mix(in oklch, var(--color-accent) 40%, var(--color-mark-blue));
+    --glow-strength: 22%;
+  }
+  :root[data-theme='light'] {
+    --glow-strength: 19%;
+  }
+  /* Full color at the page's edges, easing off well before the text starts. */
+  .backdrop-glows {
+    --edge: max(9%, (50% - 34rem) * 0.6);
+    mask-image: linear-gradient(
+      to right,
+      #000,
+      rgb(0 0 0 / 0.38) var(--edge),
+      rgb(0 0 0 / 0.38) calc(100% - var(--edge)),
+      #000
+    );
+  }
+  .glow {
+    --size: calc(max(46vw, 34rem) * var(--glow-size));
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--glow-color) var(--glow-strength), transparent),
+      color-mix(in srgb, var(--glow-color) calc(var(--glow-strength) * 0.45), transparent) 45%,
+      transparent
+    );
+    animation: glow-drift var(--glow-time) ease-in-out var(--glow-delay) infinite alternate;
+  }
+  @keyframes glow-drift {
+    to {
+      transform: var(--glow-to);
+    }
+  }
+
+  /* The lidar street: dimmer behind the content, gone by the bottom. */
+  .backdrop-road {
+    --text-start: max(5%, 50% - 34rem);
+    mask-image:
+      linear-gradient(
+        to right,
+        #000,
+        rgb(0 0 0 / 0.6) var(--text-start),
+        rgb(0 0 0 / 0.6) calc(100% - var(--text-start)),
+        #000
+      ),
+      linear-gradient(#000 70%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* Grids (GridPattern.jsx): full strength across the top and in the side
+     margins, much fainter behind the text. */
+  .backdrop-grid {
+    mask-image:
+      linear-gradient(#000 9rem, rgb(0 0 0 / 0.2) 22rem),
+      linear-gradient(
+        to right,
+        rgb(0 0 0 / 0.7),
+        transparent max(0px, 50% - 34rem),
+        transparent min(100%, 50% + 34rem),
+        rgb(0 0 0 / 0.7)
+      );
+  }
+  /* Fades with the page when the theme changes, so the lines don't flash. */
+  .backdrop-grid * {
+    transition:
+      stroke 0.2s ease,
+      fill 0.2s ease;
+  }
+  .grid-major {
+    stroke: color-mix(in srgb, var(--color-edge-strong) 55%, transparent);
+  }
+  .grid-minor {
+    stroke: color-mix(in srgb, var(--color-edge) 60%, transparent);
+  }
+  .grid-mark {
+    stroke: var(--color-faint);
+  }
+  .grid-dot {
+    fill: var(--color-edge-strong);
+  }
+
   /* A dog from lib/dog.js: the box crosses its track from right to left while
      the sheet of frames steps along inside it. */
   .dog {

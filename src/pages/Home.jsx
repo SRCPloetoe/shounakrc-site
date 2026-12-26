@@ -109,8 +109,9 @@ export default function Home() {
           ) : null}
         </div>
 
-        {/* Bigger card rail beside the carousel on desktop, height-matched to the carousel. */}
-        <div ref={railRef} className="hidden lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
+        {/* Bigger card rail beside the carousel on desktop, height-matched to the carousel.
+            The background's street is centered on it (lib/pointCloud.js). */}
+        <div ref={railRef} data-road-center="" className="hidden lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
           <Reveal delay={140} className="flex-1">
             <ActionCardLink to="/about" hint={homeHints.about} icon="user" className="h-full">
               About me
