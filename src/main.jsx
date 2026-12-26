@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom'
 import 'katex/dist/katex.min.css'
 import './index.css'
 import App from './App.jsx'
+import { randomizeGradient } from './lib/gradient'
+
+randomizeGradient()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 
 const CYCLE_MS = 2600
 
+/** Devanagari and Bengali: their letters look smaller than Latin at one size. */
+const INDIC = /[\u0900-\u09ff]/
+
 /** Fisher-Yates, so the order differs on every page load. */
 function shuffle(items) {
   const copy = [...items]
@@ -20,8 +23,7 @@ function shuffle(items) {
  * hidden via `visibility` so they still contribute to layout. That sizes the
  * box to the widest and tallest term at the current viewport width, so the
  * line never reflows mid-cycle — and terms stay free to wrap, which matters on
- * phones where "simultaneous localization and mapping (SLAM)" is far wider
- * than the screen.
+ * phones, where a long term can be wider than the screen.
  */
 export default function RotatingText({ prefix, terms, randomize = true, className = '' }) {
   const order = useMemo(() => (randomize ? shuffle(terms) : [...terms]), [terms, randomize])
@@ -47,7 +49,7 @@ export default function RotatingText({ prefix, terms, randomize = true, classNam
   return (
     <p className={`font-display text-xl leading-snug sm:text-2xl ${className}`}>
       {prefix ? <span className="text-muted">{prefix} </span> : null}
-      <span className="inline-grid max-w-full align-top">
+      <span className="inline-grid max-w-full items-baseline align-baseline">
         {order.map((term) => {
           const isCurrent = term === current
           return (
@@ -58,7 +60,7 @@ export default function RotatingText({ prefix, terms, randomize = true, classNam
                 isCurrent && visible
                   ? 'translate-y-0 opacity-100'
                   : '-translate-y-1 opacity-0'
-              } ${isCurrent ? '' : 'invisible'}`}
+              } ${isCurrent ? '' : 'invisible'} ${INDIC.test(term) ? 'text-[1.12em]' : ''}`}
             >
               {term}
             </span>

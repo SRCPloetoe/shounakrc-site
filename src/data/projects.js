@@ -2,6 +2,10 @@
 //
 // Images live in  public/media/projects/<slug>/<slug>-NN.png
 // The first three are used on the grid card; up to 15 show in the modal.
+//
+// An unfinished project sets `ongoing: true` and needs only a slug, visible,
+// dateRange, blurb, and one 4:3 `image`, which the card blurs. The blur is only
+// visual: the original file is public, so don't use a confidential image.
 
 const img = (slug, n, caption) => ({
   src: `/media/projects/${slug}/${slug}-${String(n).padStart(2, '0')}.png`,
@@ -167,12 +171,28 @@ export const projects = [
       'The results showed that a relatively lightweight, camera-based approach can provide useful information for autonomous driving in more complex road environments.'
     ],
   },
+  {
+    slug: 'ongoing-1',
+    visible: true,
+    ongoing: true,
+    dateRange: 'Placeholder timeframe',
+    blurb: 'Placeholder description of the first ongoing project.',
+    image: '/media/projects/ongoing-1/ongoing-1-01.png',
+  },
+  {
+    slug: 'ongoing-2',
+    visible: true,
+    ongoing: true,
+    dateRange: 'Placeholder timeframe',
+    blurb: 'Placeholder description of the second ongoing project.',
+    image: '/media/projects/ongoing-2/ongoing-2-01.png',
+  },
 ]
 
 export const projectTools = [
-  'computer-aided design (CAD)',
-  'computer-aided manufacturing (CAM)',
-  'computer numerical control (CNC)',
+  'CAD',
+  'CAM',
+  'CNC',
   'Python',
   'C++',
   'React.js',

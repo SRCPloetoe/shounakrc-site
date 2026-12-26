@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ComingSoonCard from './ComingSoonCard'
+import OngoingCard from './OngoingCard'
 import ProjectCard from './ProjectCard'
 import ProjectModal from './ProjectModal'
 import Reveal from './Reveal'
@@ -13,7 +14,11 @@ export default function ProjectGrid({ projects }) {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, index) => (
           <Reveal key={project.slug} delay={(index % 3) * 80}>
-            <ProjectCard project={project} onOpen={setActive} />
+            {project.ongoing ? (
+              <OngoingCard project={project} />
+            ) : (
+              <ProjectCard project={project} onOpen={setActive} />
+            )}
           </Reveal>
         ))}
 

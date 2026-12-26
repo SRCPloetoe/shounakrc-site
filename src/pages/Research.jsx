@@ -32,7 +32,7 @@ export default function Research() {
         </p>
 
         <p className="mt-4 text-sm text-muted">
-          <ObfuscatedEmail {...emails.school} className="text-accent" />
+          <ObfuscatedEmail {...emails.school} className="text-gradient-accent" />
         </p>
       </Reveal>
     </Container>

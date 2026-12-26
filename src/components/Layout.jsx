@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import AnnouncementBar from './AnnouncementBar'
+import CursorHint from './CursorHint'
 
 /** Resets scroll on navigation, but leaves in-page #anchor jumps alone. */
 function ScrollToTop() {
@@ -35,6 +36,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <CursorHint />
     </div>
   )
 }

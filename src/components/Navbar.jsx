@@ -7,11 +7,8 @@ import { navLinks, site } from '../data/site'
 
 const linkClass = ({ isActive }) =>
   [
-    'relative py-1 text-sm transition-colors duration-200',
-    'after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left',
-    'after:scale-x-0 after:bg-accent after:transition-transform after:duration-200',
-    'hover:after:scale-x-100',
-    isActive ? 'text-accent after:scale-x-100' : 'text-muted hover:text-ink',
+    'py-1 text-sm transition-colors duration-200',
+    isActive ? 'text-accent' : 'text-muted hover:text-ink',
   ].join(' ')
 
 const DESKTOP_QUERY = '(min-width: 1024px)'
@@ -70,9 +67,9 @@ export default function Navbar({ stickyOffset = 36, hideOnScroll = false }) {
           <Link
             to="/"
             onClick={close}
-            className="font-display text-[0.95rem] font-semibold tracking-tight text-ink transition-colors duration-200 hover:text-accent sm:text-base"
+            className="font-display text-gradient-accent text-[1.375rem] font-bold tracking-tight transition-[filter] duration-200 hover:brightness-110 sm:text-[1.75rem]"
           >
-            {site.name}
+            {site.domain}
           </Link>
 
           <div className="flex items-center gap-3 sm:gap-6">

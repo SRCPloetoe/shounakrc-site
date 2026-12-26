@@ -18,9 +18,21 @@
   --color-accent: #ec1c24;
   --color-accent-dim: #ba161c;
   --color-accent-bright: #f4444a;
+  /* Blobs in .text-gradient-accent, from the Discord avatar's palette. Its navy
+     would disappear on the dark ground, so it's only used in light mode, where
+     it replaces the ice. */
+  --color-mark-yellow: #fcc841;
+  --color-mark-blue: #0063ff;
+  --color-mark-tint: #c9ffff;
+  /* Top of the Stats color scale; the bottom is accent. */
+  --color-stat-high: #00af57;
+  /* Solid button: white on red here, inverted to red on white in light mode. */
+  --color-cta: #ec1c24;
+  --color-cta-hover: #ba161c;
+  --color-cta-ink: #ffffff;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, sans-serif;
+  --font-sans: 'Inter', 'Hind Siliguri', 'Hind', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Hind Siliguri', 'Hind', 'Inter', ui-sans-serif, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   --radius-xs: 1px;
@@ -68,11 +80,41 @@
   --color-accent: #d4191f;
   --color-accent-dim: #aa1419;
   --color-accent-bright: #a3111a;
+  /* The avatar's yellow, darkened to stay readable on a light ground. */
+  --color-mark-yellow: #a87400;
+  --color-mark-blue: #0063ff;
+  --color-mark-tint: #091375;
+  --color-cta: #ffffff;
+  --color-cta-hover: #fbe6e6;
+  --color-cta-ink: #d4191f;
+}
+
+/* ---------------------------------------------------------------------------
+   Custom cursor: a hollow square that turns red over anything clickable.
+   Image URLs can't read CSS variables, so the colors are written out
+   (%23 is an escaped #); keep the reds in step with --color-accent. The thin
+   contrasting edges keep both visible over photos and red buttons. The keyword
+   at the end is the fallback for browsers that can't use the image.
+--------------------------------------------------------------------------- */
+:root {
+  --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='4' y='4' width='10' height='10' fill='none' stroke='%23000' stroke-width='4' stroke-opacity='.45'/%3E%3Crect x='4' y='4' width='10' height='10' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 9 9, auto;
+  --cursor-action: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='4' y='4' width='10' height='10' fill='none' stroke='%23000' stroke-width='4' stroke-opacity='.45'/%3E%3Crect x='4' y='4' width='10' height='10' fill='none' stroke='%23ec1c24' stroke-width='2'/%3E%3C/svg%3E") 9 9, pointer;
+}
+:root[data-theme='light'] {
+  --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='4' y='4' width='10' height='10' fill='none' stroke='%23fff' stroke-width='4' stroke-opacity='.45'/%3E%3Crect x='4' y='4' width='10' height='10' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 9 9, auto;
+  --cursor-action: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='4' y='4' width='10' height='10' fill='none' stroke='%23fff' stroke-width='4' stroke-opacity='.45'/%3E%3Crect x='4' y='4' width='10' height='10' fill='none' stroke='%23d4191f' stroke-width='2'/%3E%3C/svg%3E") 9 9, pointer;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    cursor: var(--cursor-default);
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary {
+    cursor: var(--cursor-action);
   }
 
   /* Safety net: nothing should ever scroll the page sideways on a phone. Uses
@@ -121,6 +163,113 @@
   .link:hover {
     text-decoration: underline;
     color: var(--color-accent-bright);
+  }
+
+  /* Navbar wordmark and emails: accent red with soft blobs of other colors drifting over
+     it, each layer in its own direction and speed so it reads as liquid. Blobs
+     are smaller than their tiles so red stays dominant. Every layer must travel
+     a whole number of its own tiles (background-size) per loop, or the loop will
+     visibly jump. The reduced-motion block at the bottom of this file stops it.
+     Starting positions and speed are re-rolled on each page load by
+     lib/gradient.js, which overrides the defaults here on <html>. */
+  :root {
+    --gradient-x1: 0em;
+    --gradient-y1: 0em;
+    --gradient-x2: 2em;
+    --gradient-y2: 1em;
+    --gradient-x3: 1em;
+    --gradient-y3: 0.5em;
+    --gradient-duration: 7s;
+  }
+  .text-gradient-accent {
+    background-color: var(--color-accent);
+    background-image:
+      radial-gradient(1.3em 0.75em, var(--color-mark-yellow), transparent),
+      radial-gradient(1.4em 1em, var(--color-mark-blue), transparent),
+      radial-gradient(1.1em 0.7em, var(--color-mark-tint), transparent);
+    background-size:
+      5em 1.6em,
+      6em 2.2em,
+      7em 1.5em;
+    background-position:
+      var(--gradient-x1) var(--gradient-y1),
+      var(--gradient-x2) var(--gradient-y2),
+      var(--gradient-x3) var(--gradient-y3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: liquid var(--gradient-duration) linear infinite;
+  }
+  @keyframes liquid {
+    to {
+      background-position:
+        calc(var(--gradient-x1) + 5em) calc(var(--gradient-y1) + 1.6em),
+        calc(var(--gradient-x2) - 6em) calc(var(--gradient-y2) + 2.2em),
+        calc(var(--gradient-x3) + 7em) calc(var(--gradient-y3) - 3em);
+    }
+  }
+
+  /* A dog from lib/dog.js: the box crosses its track from right to left while
+     the sheet of frames steps along inside it. */
+  .dog {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    overflow: hidden;
+    pointer-events: none;
+    animation: dog-run var(--dog-run) linear both;
+  }
+  .dog canvas {
+    max-width: none;
+    height: 100%;
+    image-rendering: pixelated;
+    animation: dog-stride var(--dog-stride) steps(4) infinite;
+  }
+  @keyframes dog-run {
+    from {
+      transform: translateX(var(--dog-start));
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes dog-stride {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* The cat from lib/cat.js: the box slides in and out while the sheet, which
+     has one frame per tick of the whole visit, steps along inside it. */
+  .cat {
+    position: fixed;
+    right: 0;
+    z-index: 30;
+    overflow: hidden;
+    pointer-events: none;
+    animation: cat-peek var(--cat-duration) 1.2s both;
+  }
+  .cat canvas {
+    max-width: none;
+    height: 100%;
+    image-rendering: pixelated;
+    animation: cat-look var(--cat-duration) 1.2s steps(var(--cat-steps)) both;
+  }
+  @keyframes cat-peek {
+    from,
+    to {
+      transform: translateX(100%);
+    }
+    8%,
+    92% {
+      transform: none;
+    }
+  }
+  @keyframes cat-look {
+    to {
+      transform: translateX(-100%);
+    }
   }
 
   /* Scroll-reveal: paired with useReveal(). */

@@ -15,8 +15,10 @@ Two-digit, zero-padded, ordered: `NN` starts at `01` and matches carousel order.
 | Home carousel | `home/carousel/home-carousel-NN.png` | `home-carousel-01.png` |
 | Research project | `research/<slug>/<slug>-NN.png` | `research/research-3/research-3-03.png` |
 | Project | `projects/<slug>/<slug>-NN.png` | `projects/project-3/project-3-02.png` |
-| Blog figure | `blog/<slug>/<slug>-NN.png` | `blog/reading-a-point-cloud/reading-a-point-cloud-01.png` |
-| About figure | `about/about-NN.png` | `about/about-02.png` |
+| Ongoing project | `projects/<slug>/<slug>-01.png` (shown blurred) | `projects/ongoing-1/ongoing-1-01.png` |
+| Blog figure | `blog/<slug>/<slug>-NN.png` | `blog/my-post/my-post-01.png` |
+| About carousel | `about/<name>/<name>-NN.png` | `about/india-roads/india-roads-01.png` |
+| About hover maps | `about/map-<place>.svg` | `about/map-kolkata.svg` |
 | About portrait | `about/portrait.png` | — |
 
 The `<slug>` always matches the project's `slug` in `src/data/` or the MDX
@@ -37,6 +39,7 @@ filename in `src/content/blog/`.
    - Home → `src/data/home.js`
    - Research → `src/data/research.js`
    - Projects → `src/data/projects.js`
-   - Blog / About → the `<Figure>` tags inside the `.mdx` file
+   - About → `src/data/about.js`
+   - Blog → the `<Figure>` tags inside the `.mdx` file
 3. To add more images to a carousel, add another entry to the `images` array.
    Cards use the first three; modals show up to 15.

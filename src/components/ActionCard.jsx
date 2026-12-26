@@ -9,13 +9,10 @@ const variants = {
   accent: 'border-accent bg-accent/10 text-ink hover:bg-accent/20',
 }
 
-function Content({ icon, subtitle, children }) {
+function Content({ icon, children }) {
   return (
     <>
-      <span className="relative z-10 flex min-w-0 flex-col gap-0.5">
-        <span className="text-lg font-semibold leading-tight">{children}</span>
-        {subtitle ? <span className="truncate text-xs font-normal opacity-70">{subtitle}</span> : null}
-      </span>
+      <span className="relative z-10 min-w-0 text-lg leading-tight font-semibold">{children}</span>
       <Icon
         name={icon}
         className="pointer-events-none absolute -right-3 -bottom-3 h-16 w-16 opacity-10 transition-opacity duration-200 group-hover:opacity-20"
@@ -25,13 +22,47 @@ function Content({ icon, subtitle, children }) {
 }
 
 /** Bigger, card-shaped version of ButtonLink for the home page's desktop rail. */
-export function ActionCardLink({ to, icon, subtitle, variant = 'default', className = '', children }) {
+export function ActionCardLink({
+  to,
+  icon,
+  variant = 'default',
+  hint,
+  className = '',
+  children,
+}) {
   return (
-    <Link to={to} className={`${base} ${variants[variant]} ${className}`}>
-      <Content icon={icon} subtitle={subtitle}>
+    <Link
+      to={to}
+      data-hint={hint}
+      aria-description={hint}
+      className={`${base} ${variants[variant]} ${className}`}
+    >
+      <Content icon={icon}>
         {children}
       </Content>
     </Link>
+  )
+}
+
+/** The same card for something that happens in place rather than a link. */
+export function ActionCardButton({
+  onClick,
+  icon,
+  variant = 'default',
+  hint,
+  className = '',
+  children,
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-hint={hint}
+      aria-description={hint}
+      className={`w-full text-left ${base} ${variants[variant]} ${className}`}
+    >
+      <Content icon={icon}>{children}</Content>
+    </button>
   )
 }
 
@@ -39,9 +70,9 @@ export function ActionCardLink({ to, icon, subtitle, variant = 'default', classN
 export function ActionCardAnchor({
   href,
   icon,
-  subtitle,
   variant = 'default',
   newTab = true,
+  hint,
   className = '',
   children,
 }) {
@@ -50,9 +81,11 @@ export function ActionCardAnchor({
       href={href}
       target={newTab ? '_blank' : undefined}
       rel={newTab ? 'noreferrer' : undefined}
+      data-hint={hint}
+      aria-description={hint}
       className={`${base} ${variants[variant]} ${className}`}
     >
-      <Content icon={icon} subtitle={subtitle}>
+      <Content icon={icon}>
         {children}
       </Content>
     </a>

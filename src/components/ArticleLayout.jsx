@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import Carousel from './Carousel'
 import ImageSlot from './ImageSlot'
 import useMediaQuery from '../hooks/useMediaQuery'
 
@@ -16,8 +17,12 @@ const GAP = 24 // minimum vertical space between stacked margin items
  * content into the rail, where a layout pass positions it at its anchor's
  * vertical offset — pushing later items down when they'd collide. Below the
  * `lg` breakpoint the same items render inline in the flow instead.
+ *
+ * Optional slots: `lead` sits above the prose in the same column, and `portrait`
+ * tops the rail, with margin items starting below it. Between `sm` and `lg` the
+ * portrait floats right so the text wraps around it; on phones it comes first.
  */
-export function ArticleLayout({ children, className = '' }) {
+export function ArticleLayout({ lead, portrait, children, className = '' }) {
   const wrapRef = useRef(null)
   const bodyRef = useRef(null)
   // A callback ref, so the portal target becomes available as soon as the rail
@@ -55,8 +60,9 @@ export function ArticleLayout({ children, className = '' }) {
         .filter(Boolean)
         .sort((a, b) => a.top - b.top)
 
-      let cursor = 0
-      let bottom = 0
+      const top = column.querySelector('[data-rail-top]')
+      let bottom = top ? top.offsetHeight : 0
+      let cursor = top ? bottom + GAP : 0
       for (const { item, top } of placed) {
         const resolved = Math.max(top, cursor)
         item.style.top = `${resolved}px`
@@ -79,6 +85,8 @@ export function ArticleLayout({ children, className = '' }) {
     const observer = new ResizeObserver(align)
     observer.observe(body)
     observer.observe(column)
+    // Items can change height on their own, like a carousel's caption.
+    column.querySelectorAll('[data-margin-item]').forEach((item) => observer.observe(item))
 
     window.addEventListener('resize', align)
     document.fonts?.ready.then(align).catch(() => {})
@@ -99,15 +107,25 @@ export function ArticleLayout({ children, className = '' }) {
         ref={wrapRef}
         className={`relative grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem] ${className}`}
       >
-        <div ref={bodyRef} className="prose-site min-w-0">
-          {children}
+        <div ref={bodyRef} className="min-w-0">
+          {portrait && !isDesktop ? (
+            <div className="mb-8 sm:float-right sm:mb-4 sm:ml-8">{portrait}</div>
+          ) : null}
+          {lead}
+          <div className="prose-site">{children}</div>
         </div>
         <div
           ref={railRef}
           data-margin-rail=""
           className="relative hidden lg:block"
           aria-hidden="false"
-        />
+        >
+          {portrait && isDesktop ? (
+            <div data-rail-top="" className="flex justify-end">
+              {portrait}
+            </div>
+          ) : null}
+        </div>
       </div>
     </MarginContext.Provider>
   )
@@ -119,7 +137,14 @@ function MarginItem({ children }) {
   const context = useContext(MarginContext)
 
   if (!context?.isDesktop || !context.rail) {
-    return <aside className="my-7 border-l-2 border-edge pl-4">{children}</aside>
+    // flow-root keeps it beside or below a floated portrait, never underneath.
+    // Inside a paragraph it's a full-width float instead: the line it's on
+    // finishes first, so a note never cuts a sentence off at its marker.
+    return (
+      <aside className="my-7 flow-root border-l-2 border-edge pl-4 in-[p]:float-left in-[p]:clear-both in-[p]:my-5 in-[p]:w-full">
+        {children}
+      </aside>
+    )
   }
 
   return (
@@ -157,6 +182,15 @@ export function Figure({ src, alt = '', heading, caption, children }) {
           </figcaption>
         ) : null}
       </figure>
+    </MarginItem>
+  )
+}
+
+/** Margin carousel. `images` is a list of `{ src, caption }` from a data file. */
+export function Gallery({ images }) {
+  return (
+    <MarginItem>
+      <Carousel images={images} showCaptions={images.some((image) => image.caption)} />
     </MarginItem>
   )
 }

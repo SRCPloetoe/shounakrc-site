@@ -2,6 +2,9 @@
 //
 // Images live in  public/media/research/<slug>/<slug>-NN.png
 // The first three are used on the grid card; up to 15 show in the modal.
+//
+// `conference` is shown on the card: { name, detail }. Leave it out until there
+// is one.
 
 const img = (slug, n, caption) => ({
   src: `/media/research/${slug}/${slug}-${String(n).padStart(2, '0')}.png`,
@@ -21,14 +24,16 @@ export const researchProjects = [
     visible: true,
     title: 'Enhancing Road Safety Through Multi-Camera Image Segmentation with Post-Encroachment Time Analysis',
     subtitle: 'Presented at IEEE VTC2026-Fall',
+    conference: { name: 'IEEE VTC2026-Fall', detail: 'Presented in Boston, MA' },
     blurb: 'Used multi-camera video and pixel-level PET analysis to identify high-risk intersection zones and reveal previously overlooked traffic conflicts.',
     dateRange: 'Jan 2024 to Mar 2026',
     institution: 'SDSU IoT Lab',
     location: 'San Diego, CA',
     lab: 'Internet of Things (IoT) Lab, San Diego State University',
     collaborators: ['Shounak Ray Chaudhuri', 'Arash Jahangiri', 'Christopher Paolini'],
-    paper: { href: 'https://arxiv.org/abs/2511.12018', label: 'Read the paper' },
+    paper: { href: 'https://ieeexplore.ieee.org/document/11758075', label: 'Read the paper' },
     links: [
+      { label: 'Paper (IEEE Xplore)', href: 'https://ieeexplore.ieee.org/document/11758075', icon: 'document' },
       { label: 'Preprint (arXiv)', href: 'https://arxiv.org/abs/2511.12018', icon: 'document' },
       { label: 'Code', href: '#', icon: 'github' },
       { label: 'Talk', href: 'https://www.youtube.com/watch?v=MKdICnVbdpQ', icon: 'youtube' },
@@ -135,7 +140,7 @@ export const researchInterests = [
   'manufacturing',
   'robotics',
   'sensor fusion',
-  'simultaneous localization and mapping (SLAM)',
+  'SLAM',
   'perception',
   'path planning',
 ]

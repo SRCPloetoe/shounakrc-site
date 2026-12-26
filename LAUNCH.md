@@ -49,14 +49,6 @@ The **first three** of each appear on the grid card, so make those the strongest
 - [ ] `project-3` — 3 images
 - [ ] `project-4` — 3 images
 
-### Blog figures — 5 slots
-
-`public/media/blog/<slug>/<slug>-NN.png`
-
-- [ ] `reading-a-point-cloud` — 2 figures
-- [ ] `calibration-is-the-whole-game` — 2 figures
-- [ ] `notes-on-simulation-fidelity` — 1 figure
-
 ### About — 4 slots
 
 - [ ] `public/media/about/portrait.png` — **square**, not 4:3

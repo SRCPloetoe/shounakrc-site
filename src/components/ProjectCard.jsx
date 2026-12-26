@@ -3,7 +3,7 @@ import Icon from './Icon'
 
 /**
  * Grid card: an image carousel, title, one-line blurb, a paper link if
- * the work is published, and a "Learn more" trigger that opens the full modal.
+ * the work is published, the conference if there is one, and a "Learn more" button that opens the full modal.
  */
 export default function ProjectCard({ project, onOpen }) {
   const cardImages = project.cardImages ?? project.images ?? []
@@ -42,13 +42,27 @@ export default function ProjectCard({ project, onOpen }) {
 
         <p className="mt-2 text-sm leading-relaxed text-muted">{project.blurb}</p>
 
-        <button
-          type="button"
-          onClick={() => onOpen(project)}
-          className="mt-auto self-start pt-4 text-sm text-accent underline-offset-4 transition-colors duration-200 hover:underline"
-        >
-          Learn more
-        </button>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+          {project.conference ? (
+            <div className="min-w-0 border-l-2 border-accent pl-3">
+              <h4 className="font-mono text-[11px] tracking-wider text-faint uppercase">
+                Conference
+              </h4>
+              <p className="mt-1 text-sm leading-snug font-semibold text-ink">
+                {project.conference.name}
+              </p>
+              <p className="text-xs leading-snug text-muted">{project.conference.detail}</p>
+            </div>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => onOpen(project)}
+            className="ml-auto shrink-0 rounded-sm border border-accent bg-cta px-4 py-2 font-display text-sm font-semibold text-cta-ink transition-colors duration-200 hover:bg-cta-hover"
+          >
+            Learn more
+          </button>
+        </div>
       </div>
     </article>
   )

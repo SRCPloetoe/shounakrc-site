@@ -23,21 +23,28 @@ function Inner({ icon, children }) {
 }
 
 /** Internal route button. */
-export function ButtonLink({ to, icon, variant = 'default', children }) {
+export function ButtonLink({ to, icon, variant = 'default', hint, children }) {
   return (
-    <Link to={to} className={`${base} ${variants[variant]}`}>
+    <Link
+      to={to}
+      data-hint={hint}
+      aria-description={hint}
+      className={`${base} ${variants[variant]}`}
+    >
       <Inner icon={icon}>{children}</Inner>
     </Link>
   )
 }
 
 /** External / same-tab file button (CV, papers). */
-export function ButtonAnchor({ href, icon, variant = 'default', newTab = true, children }) {
+export function ButtonAnchor({ href, icon, variant = 'default', newTab = true, hint, children }) {
   return (
     <a
       href={href}
       target={newTab ? '_blank' : undefined}
       rel={newTab ? 'noreferrer' : undefined}
+      data-hint={hint}
+      aria-description={hint}
       className={`${base} ${variants[variant]}`}
     >
       <Inner icon={icon}>{children}</Inner>

@@ -1,4 +1,6 @@
-import { Figure, Note } from './ArticleLayout'
+import ArticleLink from './ArticleLink'
+import { Figure, Gallery, Note } from './ArticleLayout'
+import ImageHint from './ImageHint'
 
 /** Components every MDX document can use without importing them. */
-export const mdxComponents = { Figure, Note }
+export const mdxComponents = { a: ArticleLink, Figure, Gallery, ImageHint, Note }

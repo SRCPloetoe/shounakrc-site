@@ -18,3 +18,15 @@ export const heroSlides = [
   slide(9, 'Teaching a Project NexTech class in San Diego, CA'),
   slide(10, 'Giving a speech to a large group'),
 ]
+
+// Text shown beside the cursor when a home page button is hovered. The latest
+// post button uses that post's title, or `upcomingPost` when the newest one isn't
+// written yet. Download CV has no hint.
+export const homeHints = {
+  about: 'Learn a bit about my background and what motivates me',
+  research: 'My published work',
+  projects: 'My passion projects',
+  blog: "My perspectives on topics I'm interested in",
+  stats: 'Some data I track about myself',
+  upcomingPost: 'Upcoming article',
+}

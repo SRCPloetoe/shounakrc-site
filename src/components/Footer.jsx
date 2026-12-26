@@ -1,5 +1,6 @@
 import Container from './Container'
 import Icon from './Icon'
+import { brandColor } from './iconPaths'
 import { footerSocials, site } from '../data/site'
 
 export default function Footer() {
@@ -19,7 +20,8 @@ export default function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="block text-faint transition-colors duration-200 hover:text-accent"
+                  className="block text-faint transition-colors duration-200 hover:text-(--brand)"
+                  style={{ '--brand': brandColor(social.icon) }}
                 >
                   <Icon name={social.icon} className="h-[18px] w-[18px]" title={social.label} />
                 </a>
