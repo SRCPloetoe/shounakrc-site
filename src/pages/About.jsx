@@ -82,6 +82,20 @@ export default function About() {
             </div>
           </dl>
         </div>
+
+        <p className="mt-10 max-w-2xl text-sm leading-relaxed text-faint">
+          I made this website using Claude Code, with React, Vite, Tailwind CSS, and MDX, and the
+          source code is{' '}
+          <a
+            href="https://github.com/SRCPloetoe/shounakrc-site"
+            target="_blank"
+            rel="noreferrer"
+            className="link"
+          >
+            on GitHub
+          </a>
+          .
+        </p>
       </Reveal>
     </Container>
   )
