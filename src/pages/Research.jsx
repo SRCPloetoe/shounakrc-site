@@ -1,12 +1,19 @@
+import ComingSoonCard from '../components/ComingSoonCard'
 import Container from '../components/Container'
 import ObfuscatedEmail from '../components/ObfuscatedEmail'
 import ProjectGrid from '../components/ProjectGrid'
+import ResearchCard from '../components/ResearchCard'
 import Reveal from '../components/Reveal'
 import RotatingText from '../components/RotatingText'
 import { emails } from '../data/site'
 import { researchInterests, researchProjects } from '../data/research'
+import useMediaQuery from '../hooks/useMediaQuery'
+
+const visibleProjects = researchProjects.filter((project) => project.visible)
 
 export default function Research() {
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+
   return (
     <Container className="pt-8 pb-4 sm:pt-12 sm:pb-6">
       <header className="animate-fade-up">
@@ -21,7 +28,20 @@ export default function Research() {
       </header>
 
       <div className="mt-8">
-        <ProjectGrid projects={researchProjects.filter((project) => project.visible)} />
+        {isDesktop ? (
+          <div className="space-y-6">
+            {visibleProjects.map((project) => (
+              <Reveal key={project.slug}>
+                <ResearchCard project={project} />
+              </Reveal>
+            ))}
+            <Reveal>
+              <ComingSoonCard />
+            </Reveal>
+          </div>
+        ) : (
+          <ProjectGrid projects={visibleProjects} />
+        )}
       </div>
 
       <Reveal as="section" className="mt-14 border-t border-edge pt-8">

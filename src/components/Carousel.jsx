@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import Collapse from './Collapse'
 import Icon from './Icon'
 import ImageSlot from './ImageSlot'
 
@@ -9,12 +10,14 @@ const AUTOPLAY_MS = 5000
  * project modal. Slides are 4:3 landscape.
  *
  * Autoplay (opt-in) pauses on hover, on focus, while the tab is hidden, and is
- * disabled outright under prefers-reduced-motion.
+ * disabled outright under prefers-reduced-motion. `captionsOpen` folds the caption
+ * away without removing it.
  */
 export default function Carousel({
   images = [],
   autoplay = false,
   showCaptions = false,
+  captionsOpen = true,
   showArrows = true,
   showDots = true,
   showCounter = false,
@@ -159,7 +162,9 @@ export default function Carousel({
       </div>
 
       {showCaptions ? (
-        <p className="mt-3 min-h-[2.5rem] text-sm leading-relaxed text-muted">{current.caption}</p>
+        <Collapse open={captionsOpen}>
+          <p className="mt-3 min-h-[2.5rem] text-sm leading-relaxed text-muted">{current.caption}</p>
+        </Collapse>
       ) : null}
 
       {showDots && count > 1 ? (

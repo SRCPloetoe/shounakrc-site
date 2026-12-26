@@ -49,7 +49,7 @@ Adding a project or post means editing data, never JSX:
 | Home carousel, button hover hints | `src/data/home.js` |
 | Stats page sections, ranges, color setpoints | `src/data/stats.js`, numbers in `public/stats.json` |
 
-Research and Projects share `ProjectCard` + `ProjectModal` and differ only in data — a change to the card shape hits both pages. Research is only for work targeting publication; its entries can set `conference: { name, detail }`, which the card shows beside "Learn more".
+Research and Projects share `ProjectCard` + `ProjectModal`, so a change to the card shape hits both pages. The exception is Research from `lg` up, which uses `ResearchCard`: a full-width card that folds open in place (`Collapse`) instead of opening the popup. Research is only for work targeting publication; its entries can set `conference: { name, detail }`, which the card shows beside "Learn more".
 
 Ongoing projects use `OngoingCard` (one blurred image, no modal). Upcoming posts have no page: clicking the title runs a pixel dog along the entry (`src/lib/dog.js`), as many at once as there are clicks. On Home's desktop rail, any upcoming post counts as the newest: "Latest post" then runs the dog across the button instead of opening a page. The phone/tablet row always links to the newest published post, and hides the button when there is none (`postsByDate` may be empty).
 

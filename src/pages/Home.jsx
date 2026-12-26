@@ -59,8 +59,8 @@ export default function Home() {
         </p>
       </section>
 
-      <div className="mt-12 lg:flex lg:items-start lg:justify-center lg:gap-16">
-        <Reveal delay={80} className="lg:shrink-0">
+      <div className="mt-12 lg:flex lg:items-start lg:gap-16">
+        <Reveal delay={80} className="lg:w-[32rem] lg:shrink-0">
           <Carousel
             images={heroSlides}
             autoplay
@@ -110,7 +110,7 @@ export default function Home() {
         </div>
 
         {/* Bigger card rail beside the carousel on desktop, height-matched to the carousel. */}
-        <div ref={railRef} className="hidden lg:flex lg:w-[28rem] lg:shrink-0 lg:flex-col lg:gap-3">
+        <div ref={railRef} className="hidden lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
           <Reveal delay={140} className="flex-1">
             <ActionCardLink to="/about" hint={homeHints.about} icon="user" className="h-full">
               About me

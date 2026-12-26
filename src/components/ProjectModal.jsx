@@ -1,18 +1,10 @@
 import { useEffect, useRef } from 'react'
 import Carousel from './Carousel'
 import Icon from './Icon'
+import MetaBlock from './MetaBlock'
+import ProjectLinks from './ProjectLinks'
 import SkillTag from './SkillTag'
 import useLockBodyScroll from '../hooks/useLockBodyScroll'
-
-function MetaBlock({ label, children }) {
-  if (!children) return null
-  return (
-    <div>
-      <h3 className="font-mono text-[11px] tracking-wider text-faint uppercase">{label}</h3>
-      <div className="mt-2 text-sm leading-relaxed text-muted">{children}</div>
-    </div>
-  )
-}
 
 /**
  * Full project view. Wide left panel (carousel + scrollable write-up) and a
@@ -120,21 +112,7 @@ export default function ProjectModal({ project, onClose }) {
 
             <MetaBlock label="Links">
               {project.links?.length ? (
-                <ul className="space-y-2">
-                  {project.links.map((link) => (
-                    <li key={link.href}>
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-2 text-accent underline-offset-4 hover:underline"
-                      >
-                        <Icon name={link.icon ?? 'external'} className="h-4 w-4" />
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <ProjectLinks links={project.links} />
               ) : null}
             </MetaBlock>
 
