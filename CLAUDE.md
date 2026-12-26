@@ -57,7 +57,7 @@ Images go in `public/media/` and are referenced by absolute URL string (not impo
 
 ## Article layout (blog + About)
 
-`ArticleLayout` renders prose left, margin rail right. `<Figure>`, `<Gallery>` (a carousel) and `<Note>` (a footnote) are written inline in the MDX where they're referenced; on desktop each drops a zero-height inline anchor in the prose and portals its content into the rail, where a layout pass aligns it to its anchor's vertical offset and pushes later items down to avoid collisions. Below `lg` they render in the flow instead; inside a paragraph they become full-width floats, so the current line finishes before the note appears.
+`ArticleLayout` renders prose left, margin rail right. `<Figure>`, `<Gallery>` (a carousel) and `<Note>` (a footnote) are written inline in the MDX where they're referenced; on desktop each drops a zero-height inline anchor in the prose and portals its content into the rail, where a layout pass aligns it to its anchor's vertical offset and pushes later items down to avoid collisions. Below `lg`, figures and galleries render in the flow instead; inside a paragraph they become full-width floats, so the current line finishes before the item appears. Numbered notes take no space there: the number is an underlined button that opens the note in a popup (`FootnotePopup`). A `<Note>` without `n` has nothing to tap, so it stays in the flow.
 
 The optional `lead` and `portrait` props are used by About: `lead` sits above the prose, and `portrait` tops the rail, with margin items starting below it. Between `sm` and `lg` the portrait floats right and text wraps around it; on phones it comes first.
 

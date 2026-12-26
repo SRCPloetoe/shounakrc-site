@@ -29,7 +29,7 @@ It's a static site: there's no server or database, just files built ahead of tim
 
 A few parts that might be interesting to read:
 
-- **Margin notes** (`src/components/ArticleLayout.jsx`): footnotes and figures are written inline in the article, then placed in the right-hand column level with the line that mentions them, and moved down when they'd overlap. On small screens they go back into the text.
+- **Margin notes** (`src/components/ArticleLayout.jsx`): footnotes and figures are written inline in the article, then placed in the right-hand column level with the line that mentions them, and moved down when they'd overlap. On small screens figures go back into the text, and footnotes open in a popup when their number is tapped.
 - **Charts** (`src/components/HoursChart.jsx`): drawn directly as SVG, without a chart library. Color shows how close each day was to a target.
 - **Flowing gradient text** (`src/index.css`, `src/lib/gradient.js`): CSS only, with a random starting point on each visit.
 - **Pixel animals** (`src/lib/dog.js`, `src/lib/cat.js`): each frame is drawn as rows of text characters, and every animal gets its own random coat.

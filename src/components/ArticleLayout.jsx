@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Carousel from './Carousel'
+import FootnotePopup from './FootnotePopup'
 import ImageSlot from './ImageSlot'
 import useMediaQuery from '../hooks/useMediaQuery'
 
@@ -16,7 +17,8 @@ const GAP = 24 // minimum vertical space between stacked margin items
  * On desktop each one drops a zero-height anchor in the prose and portals its
  * content into the rail, where a layout pass positions it at its anchor's
  * vertical offset — pushing later items down when they'd collide. Below the
- * `lg` breakpoint the same items render inline in the flow instead.
+ * `lg` breakpoint figures and carousels render inline in the flow instead, and
+ * numbered footnotes open in a popup.
  *
  * Optional slots: `lead` sits above the prose in the same column, and `portrait`
  * tops the rail, with margin items starting below it. Between `sm` and `lg` the
@@ -139,7 +141,7 @@ function MarginItem({ children }) {
   if (!context?.isDesktop || !context.rail) {
     // flow-root keeps it beside or below a floated portrait, never underneath.
     // Inside a paragraph it's a full-width float instead: the line it's on
-    // finishes first, so a note never cuts a sentence off at its marker.
+    // finishes first, so an item never cuts a sentence off at its anchor.
     return (
       <aside className="my-7 flow-root border-l-2 border-edge pl-4 in-[p]:float-left in-[p]:clear-both in-[p]:my-5 in-[p]:w-full">
         {children}
@@ -197,9 +199,14 @@ export function Gallery({ images }) {
 
 /**
  * Margin note. Pass `n` to show a numbered marker inline in the prose and
- * beside the note; omit it for an unnumbered aside.
+ * beside the note; omit it for an unnumbered aside. Below `lg` a numbered note
+ * is hidden until its marker is tapped; an unnumbered one has nothing to tap, so
+ * it stays in the flow.
  */
 export function Note({ n, children }) {
+  const context = useContext(MarginContext)
+  if (n && !context?.isDesktop) return <FootnotePopup n={n}>{children}</FootnotePopup>
+
   return (
     <>
       {n ? (
