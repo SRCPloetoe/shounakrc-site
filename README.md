@@ -19,6 +19,7 @@ There are dark and light themes, a street scanned by lidar behind the home page 
 - A link to book time on my calendar
 - Tutoring services
 - Paid engineering freelancing
+- An organizations section on the About page, about my involvement with groups like PNT (Project NexTech) and IRO
 - Stats that update daily, including real exercise and work hours
 
 ## How it works

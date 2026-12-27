@@ -124,6 +124,8 @@ None of this exists in the code. Update this section, and "Planned" in `README.m
 
 The details of these three (booking service, where they go on the site, subjects, rates) are undecided: ask before building, and don't invent them. The site has no backend, so bookings and payments would need an outside service. Keep the email obfuscation for any contact details.
 
+**Organizations section on About.** A bit about Shounak's involvement with certain organizations, such as PNT (Project NexTech) and IRO. Which ones to include and what to say are undecided: ask, including what IRO stands for, and don't invent roles or details.
+
 **Stats from Notion.** A new Notion database will pull selected values from the private daily log, so the site never reads the log itself. Expected properties: Date, Sleep, Exercise, Work, as plain values. The plan:
 - A script run by a daily scheduled GitHub Actions build reads that database and writes `stats.json` in the format above, so the page itself needs no changes.
 - The Notion token is a GitHub Actions secret, shared only with that database. It must never reach client code, a `VITE_` variable, or the repo.
