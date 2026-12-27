@@ -10,8 +10,8 @@ import useMediaQuery from '../hooks/useMediaQuery'
 import { asset } from '../lib/asset'
 import { peekCat } from '../lib/cat'
 
-/** How often the cat peeks in when the page opens: 1 time in 10. */
-const CAT_CHANCE = 0.1
+/** How often the cat peeks in when the page opens: 1 time in 20. */
+const CAT_CHANCE = 0.05
 
 export default function Home() {
   const latestPost = postsByDate[0]

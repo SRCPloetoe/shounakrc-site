@@ -173,7 +173,7 @@ const SEQUENCE = [
   ...hold(LEFT, 12),
 ]
 
-const SCALE = 5
+const SCALE = 3
 
 /**
  * Has the cat peek in once, looking around before it leaves. Returns a function
