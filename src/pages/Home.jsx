@@ -2,14 +2,13 @@ import { useEffect, useRef } from 'react'
 import Carousel from '../components/Carousel'
 import Container from '../components/Container'
 import Reveal from '../components/Reveal'
-import { ActionCardAnchor, ActionCardButton, ActionCardLink } from '../components/ActionCard'
+import { ActionCardAnchor, ActionCardLink } from '../components/ActionCard'
 import { heroSlides, homeHints } from '../data/home'
 import { site } from '../data/site'
 import { postsByDate, upcomingPosts } from '../data/posts'
 import useMediaQuery from '../hooks/useMediaQuery'
 import { asset } from '../lib/asset'
 import { peekCat } from '../lib/cat'
-import { runDog } from '../lib/dog'
 
 /** How often the cat peeks in when the page opens: 1 time in 10. */
 const CAT_CHANCE = 0.1
@@ -146,24 +145,13 @@ export default function Home() {
               Stats
             </ActionCardLink>
           </Reveal>
-          {/* An upcoming post counts as the newest. It has no page to open, so
-              clicking sends a dog across the button instead. */}
-          {hasUpcoming ? (
-            <Reveal delay={340} className="flex-1">
-              <ActionCardButton
-                onClick={(event) => runDog(event.currentTarget)}
-                hint={homeHints.upcomingPost}
-                icon="arrowRight"
-                className="h-full"
-              >
-                Latest post
-              </ActionCardButton>
-            </Reveal>
-          ) : latestPost ? (
+          {/* An upcoming post counts as the newest. It has no page of its own yet, so
+              the button opens the blog, where it's listed first. */}
+          {hasUpcoming || latestPost ? (
             <Reveal delay={340} className="flex-1">
               <ActionCardLink
-                to={`/blog/${latestPost.slug}`}
-                hint={latestPost.title}
+                to={hasUpcoming ? '/blog' : `/blog/${latestPost.slug}`}
+                hint={hasUpcoming ? homeHints.upcomingPost : latestPost.title}
                 icon="arrowRight"
                 className="h-full"
               >

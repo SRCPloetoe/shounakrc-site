@@ -1,7 +1,6 @@
 import { between, drawSheet } from './pixels'
 
-// The little dog that runs along an upcoming blog post, or Home's latest post
-// button, when it's clicked.
+// The little dog that runs along an upcoming post on the Blog page, when it's clicked.
 // Drawn facing left, one character per pixel. The gap in the head is the eye.
 const BODY = [
   '.....#................',

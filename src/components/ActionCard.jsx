@@ -46,28 +46,6 @@ export function ActionCardLink({
   )
 }
 
-/** The same card for something that happens in place rather than a link. */
-export function ActionCardButton({
-  onClick,
-  icon,
-  variant = 'default',
-  hint,
-  className = '',
-  children,
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-hint={hint}
-      aria-description={hint}
-      className={`w-full text-left ${base} ${variants[variant]} ${className}`}
-    >
-      <Content icon={icon}>{children}</Content>
-    </button>
-  )
-}
-
 /** The same card for a file or another site. */
 export function ActionCardAnchor({
   href,
