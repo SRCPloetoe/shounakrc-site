@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { ComingSoonIcon, ComingSoonText } from '../components/ComingSoon'
 import Container from '../components/Container'
 import Icon from '../components/Icon'
 import Reveal from '../components/Reveal'
@@ -16,15 +17,31 @@ function PostDate({ date }) {
   )
 }
 
-/** One entry in the list. Clicking an upcoming post's title sends a dog past. */
+const buttonClass =
+  'mt-3 shrink-0 self-end whitespace-nowrap rounded-sm border px-4 py-2 font-display text-sm font-semibold transition-colors duration-200 sm:mt-0 sm:ml-auto'
+// Matches "Learn more" on ProjectCard.
+const readClass = `${buttonClass} border-accent bg-cta text-cta-ink hover:bg-cta-hover`
+// Matches "All posts" on BlogPost.
+const soonClass = `${buttonClass} border-edge-strong bg-edge text-ink hover:bg-edge-strong`
+
+/**
+ * One entry in the list. An upcoming post has nothing to open, so its title and
+ * button send a dog past instead.
+ */
 function PostItem({ post }) {
   const trackRef = useRef(null)
+  const sendDog = () => runDog(trackRef.current)
 
   return (
     <article className="group relative py-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6">
         {post.upcoming ? (
-          <p className="shrink-0 font-mono text-sm text-faint sm:w-32">Upcoming post</p>
+          <p className="shrink-0 font-mono text-sm text-faint sm:w-32">
+            Upcoming
+            <br />
+            post
+            {post.expected ? <span className="mt-1 block text-xs">{post.expected}</span> : null}
+          </p>
         ) : (
           <PostDate date={post.date} />
         )}
@@ -34,7 +51,7 @@ function PostItem({ post }) {
             {post.upcoming ? (
               <button
                 type="button"
-                onClick={() => runDog(trackRef.current)}
+                onClick={sendDog}
                 aria-description="Not published yet"
                 className="text-left"
               >
@@ -69,6 +86,21 @@ function PostItem({ post }) {
             </ul>
           ) : null}
         </div>
+
+        {post.upcoming ? (
+          <button
+            type="button"
+            onClick={sendDog}
+            aria-label={`Coming soon: ${post.title}`}
+            className={soonClass}
+          >
+            Coming soon
+          </button>
+        ) : (
+          <Link to={`/blog/${post.slug}`} aria-label={`Read ${post.title}`} className={readClass}>
+            Read
+          </Link>
+        )}
       </div>
 
       {/* Full window width, so dogs enter and leave at the screen edges. */}
@@ -84,6 +116,8 @@ function PostItem({ post }) {
 }
 
 export default function Blog() {
+  const listed = [...upcomingPosts, ...postsByDate]
+
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <header className="animate-fade-up">
@@ -95,12 +129,26 @@ export default function Blog() {
         </p>
       </header>
 
-      <ul className="mt-12 divide-y divide-edge border-y border-edge">
-        {[...upcomingPosts, ...postsByDate].map((post, index) => (
+      <ul className="mt-12 divide-y-2 divide-edge-strong border-y-2 border-edge-strong">
+        {listed.map((post, index) => (
           <Reveal as="li" key={post.slug} delay={index * 60}>
             <PostItem post={post} />
           </Reveal>
         ))}
+
+        {/* Laid out like a post, with an icon where the date goes. */}
+        <Reveal
+          as="li"
+          delay={listed.length * 60}
+          className="flex items-center gap-3 py-6 text-faint sm:gap-6"
+        >
+          <span className="flex shrink-0 sm:w-32">
+            <ComingSoonIcon className="h-6 w-6" />
+          </span>
+          <p className="font-display text-lg font-semibold">
+            <ComingSoonText what="posts" />
+          </p>
+        </Reveal>
       </ul>
     </Container>
   )

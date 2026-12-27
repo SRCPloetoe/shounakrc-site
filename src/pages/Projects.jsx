@@ -21,10 +21,10 @@ export default function Projects() {
       </div>
 
       <Reveal as="section" className="mt-14 border-t border-edge pt-8">
-        <h2 className="font-display text-xl font-semibold text-ink">Reach out</h2>
+        <h2 className="font-display text-xl font-semibold text-ink">Contact me</h2>
 
         <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-          If something here overlaps with what you're interested in or if you have questions about my work, feel free to email me.
+          If something here overlaps with your interests, if you want to collaborate, or if you have questions about my work, feel free to email me.
         </p>
 
         <p className="mt-4 text-sm text-muted">

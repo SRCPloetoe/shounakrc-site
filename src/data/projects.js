@@ -1,22 +1,18 @@
-// Projects page content. PLACEHOLDER DATA — replace with real projects.
+// Projects page content. Only entries with `visible: true` are shown, but hidden
+// ones still ship in the site's public code.
 //
-// Images live in  public/media/projects/<slug>/<slug>-NN.png
+// Images live in  public/media/projects/<slug>/<slug>-NN.webp
 // The first three are used on the grid card; up to 15 show in the modal.
 //
 // An unfinished project sets `ongoing: true` and needs only a slug, visible,
-// dateRange, blurb, and one 4:3 `image`, which the card blurs. The blur is only
-// visual: the original file is public, so don't use a confidential image.
+// dateRange, institution, blurb, and one 4:3 `image`, which the card blurs. The blur is only
+// visual and the file itself is public, so save it at about 160x120: it looks
+// the same blurred, and no detail can be read from it.
 
 const img = (slug, n, caption) => ({
-  src: `/media/projects/${slug}/${slug}-${String(n).padStart(2, '0')}.png`,
+  src: `/media/projects/${slug}/${slug}-${String(n).padStart(2, '0')}.webp`,
   caption,
 })
-
-const lorem = [
-  'Placeholder body text. Replace this with the build log: what you set out to make, the constraints you were working against, and the first version that actually worked.',
-  'A second paragraph of placeholder text. Projects read well when they include the part that went wrong — the tolerance that was off, the library that fought back, the assumption that turned out to be false.',
-  'A third paragraph. What the finished thing does, how well it does it, and what you learned that transferred to the next build.',
-]
 
 export const projects = [
   {
@@ -35,8 +31,6 @@ export const projects = [
       { label: 'ISEF 2026 Project', href: 'https://isef.net/project/etsd040-novel-autonomous-vehicle-systems-for-new-markets', icon: 'document' },
     ],
     skills: ['BeamNG.tech', 'Fusion360', 'Blender', 'Python', 'Lua', 'NumPy'],
-    summary:
-      'A placeholder overview of roughly fifty words. Say what the thing is, who it is for, and what makes the design choice non-obvious. For hardware, material and tolerance decisions are usually the interesting part.',
     images: [
       img('project-1', 1, 'Live collection of synthetic radar data in BeamNG.tech'),
       img('project-1', 2, 'Custom scenario creation in BeamNG.tech'),
@@ -72,8 +66,6 @@ export const projects = [
       { label: 'ISEF 2026 Project', href: 'https://isef.net/project/etsd040-novel-autonomous-vehicle-systems-for-new-markets', icon: 'document' },
     ],
     skills: ['SOLIDWORKS', 'Onshape', 'CAM', 'CNC', '3D Printing', 'C++', 'Linux', 'NumPy', 'Python', 'Raspberry Pi', 'Soldering', 'WebSockets', 'HTML'],
-    summary:
-      'A placeholder overview of roughly fifty words. Describe the scenario grammar, how many cases it generates, and what class of bug it surfaced that manual testing missed.',
     images: [
       img('project-2', 1, 'Scaled robot autonomous car'),
       img('project-2', 2, 'Rear view of car without protective covers'),
@@ -114,8 +106,6 @@ export const projects = [
       { label: 'ISEF 2026 Project', href: 'https://isef.net/project/etsd040-novel-autonomous-vehicle-systems-for-new-markets', icon: 'document' },
     ],
     skills: ['SOLIDWORKS', 'OpenCV', 'Linux', 'NumPy', 'Raspberry Pi', 'TensorFlow', 'CAM', 'CNC', '3D Printing'],
-    summary:
-      'A placeholder overview of roughly fifty words. Frame revisions are a good place to show quantitative iteration: mass, deflection under load, and how many crashes each version survived before delamination.',
     images: [
       img('project-3', 1, 'Four data collection modules on car in India'),
       img('project-3', 2, 'Side data collection module on car in India'),
@@ -154,8 +144,6 @@ export const projects = [
       { label: 'CSEF 2024 Notebook', href: 'https://docs.google.com/document/d/e/2PACX-1vTZ7gySGkwXecWgU59NSxSALG2N8h3f6GQlkwWjQbH1Riwytw4GITYj-oLuG8YWPvqMXFNRszfEjrwy/pub', icon: 'document' },
     ],
     skills: ['Python', 'PyTorch', 'TensorFlow', 'OpenCV', 'CUDA', 'ffmpeg'],
-    summary:
-      'A placeholder overview of roughly fifty words. For software, the interesting part is usually the constraint: the update rate you had to hit, the payload size you had to fit in, or the device it had to run on.',
     images: [
       img('project-4', 1, 'Full image output of the project'),
       img('project-4', 2, 'Processing flowchart of each feature'),
@@ -175,17 +163,28 @@ export const projects = [
     slug: 'ongoing-1',
     visible: true,
     ongoing: true,
-    dateRange: 'Placeholder timeframe',
-    blurb: 'Placeholder description of the first ongoing project.',
-    image: '/media/projects/ongoing-1/ongoing-1-01.png',
+    dateRange: 'Sep 2026 to Present',
+    institution: 'Caltech',
+    blurb: 'Designing a new autonomous vehicle testbed on top of a Traxxas RC car frame to run software and do real-world testing.',
+    image: '/media/projects/ongoing-1/ongoing-1-01.webp',
   },
   {
     slug: 'ongoing-2',
     visible: true,
     ongoing: true,
-    dateRange: 'Placeholder timeframe',
-    blurb: 'Placeholder description of the second ongoing project.',
-    image: '/media/projects/ongoing-2/ongoing-2-01.png',
+    dateRange: 'Sep 2026 to Present',
+    institution: 'Caltech',
+    blurb: 'Interpreting radar sensor data from Indy Autonomous Challenge racecar to supplement LiDAR and camera data for opponent tracking.',
+    image: '/media/projects/ongoing-2/ongoing-2-01.webp',
+  },
+  {
+    slug: 'ongoing-3',
+    visible: true,
+    ongoing: true,
+    dateRange: 'Aug 2026 to Present',
+    institution: 'Independent',
+    blurb: 'Designing a 1:2.5 scale autonomous electric SUV testbed to collect multimodal real-world data.',
+    image: '/media/projects/ongoing-3/ongoing-3-01.webp',
   },
 ]
 

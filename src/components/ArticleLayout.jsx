@@ -1,13 +1,33 @@
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import Carousel from './Carousel'
 import FootnotePopup from './FootnotePopup'
 import ImageSlot from './ImageSlot'
 import useMediaQuery from '../hooks/useMediaQuery'
+import useStagger from '../hooks/useStagger'
+import { revealOnScroll } from '../lib/reveal'
 
 const MarginContext = createContext(null)
 
 const GAP = 24 // minimum vertical space between stacked margin items
+const STEP_MS = 80 // between one paragraph or margin item appearing and the next
+
+/** Distance from the top of `ancestor`, ignoring the shift of a reveal animation. */
+function offsetWithin(node, ancestor) {
+  let top = 0
+  for (let at = node; at && at !== ancestor; at = at.offsetParent) top += at.offsetTop
+  return top
+}
 
 /**
  * Two-column article shell: prose on the left, figures and footnotes in a
@@ -20,6 +40,9 @@ const GAP = 24 // minimum vertical space between stacked margin items
  * `lg` breakpoint figures and carousels render inline in the flow instead, and
  * numbered footnotes open in a popup.
  *
+ * Paragraphs and margin items fade in one at a time as they scroll into view, each
+ * margin item right after the paragraph that mentions it.
+ *
  * Optional slots: `lead` sits above the prose in the same column, and `portrait`
  * tops the rail, with margin items starting below it. Between `sm` and `lg` the
  * portrait floats right so the text wraps around it; on phones it comes first.
@@ -27,16 +50,32 @@ const GAP = 24 // minimum vertical space between stacked margin items
 export function ArticleLayout({ lead, portrait, children, className = '' }) {
   const wrapRef = useRef(null)
   const bodyRef = useRef(null)
+  const proseRef = useRef(null)
   // A callback ref, so the portal target becomes available as soon as the rail
   // mounts without a state-sync effect.
   const [rail, setRail] = useState(null)
   const railRef = useCallback((node) => setRail(node), [])
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const stagger = useStagger(STEP_MS)
 
   const context = useMemo(
-    () => ({ rail: isDesktop ? rail : null, isDesktop }),
-    [rail, isDesktop],
+    () => ({ rail: isDesktop ? rail : null, isDesktop, stagger }),
+    [rail, isDesktop, stagger],
   )
+
+  // The MDX's own top-level elements, whatever they are, get the reveal here. A
+  // layout effect, so they're never painted before being hidden. Margin items
+  // handle their own.
+  useLayoutEffect(() => {
+    const blocks = [...proseRef.current.children].filter(
+      (node) => !node.matches('aside, [data-margin-anchor], .is-visible'),
+    )
+    const stops = blocks.map((node) => {
+      node.classList.add('reveal')
+      return revealOnScroll(node, { stagger })
+    })
+    return () => stops.forEach((stop) => stop())
+  }, [stagger, children])
 
   useEffect(() => {
     if (!isDesktop || !rail || !wrapRef.current || !bodyRef.current) return
@@ -49,7 +88,6 @@ export function ArticleLayout({ lead, portrait, children, className = '' }) {
     if (!column) return
 
     const align = () => {
-      const wrapTop = wrap.getBoundingClientRect().top
       const items = [...column.querySelectorAll('[data-margin-item]')]
 
       const placed = items
@@ -57,7 +95,7 @@ export function ArticleLayout({ lead, portrait, children, className = '' }) {
           const id = item.getAttribute('data-margin-item')
           const anchor = body.querySelector(`[data-margin-anchor="${CSS.escape(id)}"]`)
           if (!anchor) return null
-          return { item, top: anchor.getBoundingClientRect().top - wrapTop }
+          return { item, top: offsetWithin(anchor, wrap) }
         })
         .filter(Boolean)
         .sort((a, b) => a.top - b.top)
@@ -114,7 +152,9 @@ export function ArticleLayout({ lead, portrait, children, className = '' }) {
             <div className="mb-8 sm:float-right sm:mb-4 sm:ml-8">{portrait}</div>
           ) : null}
           {lead}
-          <div className="prose-site">{children}</div>
+          <div ref={proseRef} className="prose-site">
+            {children}
+          </div>
         </div>
         <div
           ref={railRef}
@@ -133,18 +173,41 @@ export function ArticleLayout({ lead, portrait, children, className = '' }) {
   )
 }
 
-/** Places one item in the rail (desktop) or inline in the prose (mobile). */
-function MarginItem({ children }) {
+/**
+ * Places one item in the rail (desktop) or inline in the prose (mobile), where
+ * `ruled` marks it off from the text with a line down its left side, and `capped`
+ * centers it at a maximum width, so images don't fill a tablet or folding phone.
+ */
+function MarginItem({ ruled = true, capped = false, children }) {
   const id = useId()
   const context = useContext(MarginContext)
+  const itemRef = useRef(null)
+  const anchorRef = useRef(null)
+  const stagger = context?.stagger
+  const inRail = Boolean(context?.isDesktop && context.rail)
 
-  if (!context?.isDesktop || !context.rail) {
+  // Runs again when it moves between the rail and the text, as a new element.
+  useEffect(
+    () => revealOnScroll(itemRef.current, { stagger, place: anchorRef.current ?? undefined }),
+    [stagger, inRail],
+  )
+
+  if (!inRail) {
     // flow-root keeps it beside or below a floated portrait, never underneath.
     // Inside a paragraph it's a full-width float instead: the line it's on
     // finishes first, so an item never cuts a sentence off at its anchor.
     return (
-      <aside className="my-7 flow-root border-l-2 border-edge pl-4 in-[p]:float-left in-[p]:clear-both in-[p]:my-5 in-[p]:w-full">
-        {children}
+      <aside
+        ref={itemRef}
+        className="reveal my-7 flow-root in-[p]:float-left in-[p]:clear-both in-[p]:my-5 in-[p]:w-full"
+      >
+        <div
+          className={`${ruled ? 'border-l-2 border-edge pl-4' : ''} ${
+            capped ? 'mx-auto max-w-md' : ''
+          }`}
+        >
+          {children}
+        </div>
       </aside>
     )
   }
@@ -152,9 +215,14 @@ function MarginItem({ children }) {
   return (
     <>
       {/* Zero-size and inline, so it marks a position without breaking the line. */}
-      <span data-margin-anchor={id} aria-hidden="true" className="inline-block h-0 w-0 align-baseline" />
+      <span
+        ref={anchorRef}
+        data-margin-anchor={id}
+        aria-hidden="true"
+        className="inline-block h-0 w-0 align-baseline"
+      />
       {createPortal(
-        <aside data-margin-item={id} className="animate-fade-up absolute left-0 w-full">
+        <aside ref={itemRef} data-margin-item={id} className="reveal absolute left-0 w-full">
           {children}
         </aside>,
         context.rail,
@@ -166,7 +234,7 @@ function MarginItem({ children }) {
 /** Margin figure: image with optional heading and caption. */
 export function Figure({ src, alt = '', heading, caption, children }) {
   return (
-    <MarginItem>
+    <MarginItem capped>
       <figure>
         <ImageSlot
           src={src}
@@ -189,10 +257,17 @@ export function Figure({ src, alt = '', heading, caption, children }) {
 }
 
 /** Margin carousel. `images` is a list of `{ src, caption }` from a data file. */
-export function Gallery({ images }) {
+export function Gallery({ images, autoplay = false }) {
   return (
-    <MarginItem>
-      <Carousel images={images} showCaptions={images.some((image) => image.caption)} />
+    <MarginItem ruled={false} capped>
+      <Carousel
+        images={images}
+        autoplay={autoplay}
+        randomStartMax={autoplay ? images.length : undefined}
+        showCaptions={images.some((image) => image.caption)}
+        compact
+        fitCaptions
+      />
     </MarginItem>
   )
 }

@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Full-size originals of the images in public/, kept only on this computer
+/image-backup/
+
+# Old launch checklist, kept only on this computer
+/LAUNCH.md

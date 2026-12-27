@@ -44,7 +44,14 @@
   --radius-3xl: 4px;
 
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-down: fade-down 0.15s ease-in both;
 
+  @keyframes fade-down {
+    to {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
   @keyframes fade-up {
     from {
       opacity: 0;
@@ -209,6 +216,31 @@
     }
   }
 
+  /* The name on Home. On phones too narrow for full size, it shrinks to fill the
+     content width exactly, down to a minimum where it wraps instead. --fit is
+     the name's width in em, so measure it again if the name or font changes. The
+     tagline shrinks in step, but stays readable. */
+  .hero-name {
+    --fit: 10.98;
+    font-size: clamp(1.3rem, 100cqw / var(--fit), 2.25rem);
+    line-height: 1.11;
+  }
+  .hero-tagline {
+    --fit: 10.98;
+    font-size: clamp(0.75rem, 100cqw / var(--fit) * 4 / 9, 1rem);
+    line-height: 1.5;
+  }
+  @media (width >= 40rem) {
+    .hero-name {
+      font-size: 3rem;
+      line-height: 1;
+    }
+    .hero-tagline {
+      font-size: 1.125rem;
+      line-height: calc(1.75 / 1.125);
+    }
+  }
+
   /* Backdrop: the page background (Backdrop.jsx).
      Glows take the wordmark's red, yellow and blue, mixed into orange and
      purple, and never its near-white. lib/glows.js places them at random along
@@ -223,19 +255,47 @@
   :root[data-theme='light'] {
     --glow-strength: 19%;
   }
-  /* Full color at the page's edges, easing off well before the text starts. */
+  /* One sheet of glows. Never much shorter than wide, so that the glows, sized by
+     the page's width, don't crowd together on a wide window. */
   .backdrop-glows {
+    --glow-min: 34rem;
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: max(100lvh, 50vw);
+  }
+  /* Covers the glows with some of the page color behind the text: none at the
+     page's edges, easing in well before the text starts. It's the same all the way
+     down, so it stays put while the glows scroll under it. */
+  .backdrop-shade {
     --edge: max(9%, (50% - 34rem) * 0.6);
-    mask-image: linear-gradient(
+    --cover: 62%;
+    --shade: color-mix(in srgb, var(--color-ground) var(--cover), transparent);
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    height: 100lvh;
+    background: linear-gradient(
       to right,
-      #000,
-      rgb(0 0 0 / 0.38) var(--edge),
-      rgb(0 0 0 / 0.38) calc(100% - var(--edge)),
-      #000
+      transparent,
+      var(--shade) var(--edge),
+      var(--shade) calc(100% - var(--edge)),
+      transparent
     );
   }
+  /* Phones have almost no side margin, so the glows stay narrow there. */
+  @media (width < 40rem) {
+    .backdrop-glows {
+      --glow-min: 24rem;
+    }
+    .backdrop-shade {
+      --edge: 4%;
+      --cover: 75%;
+    }
+  }
+  /* lib/dropLens.js repeats this falloff, so change both. */
   .glow {
-    --size: calc(max(46vw, 34rem) * var(--glow-size));
+    --size: calc(max(46vw, var(--glow-min)) * var(--glow-size));
     position: absolute;
     width: var(--size);
     height: var(--size);
@@ -270,10 +330,10 @@
   }
 
   /* Grids (GridPattern.jsx): full strength across the top and in the side
-     margins, much fainter behind the text. */
+     margins, fainter behind the text further down. */
   .backdrop-grid {
     mask-image:
-      linear-gradient(#000 9rem, rgb(0 0 0 / 0.2) 22rem),
+      linear-gradient(#000 9rem, rgb(0 0 0 / 0.4) 22rem),
       linear-gradient(
         to right,
         rgb(0 0 0 / 0.7),
@@ -329,6 +389,47 @@
   @keyframes dog-stride {
     to {
       transform: translateX(-100%);
+    }
+  }
+
+  /* Confetti from lib/confetti.js. Sideways movement uses `translate` and up and
+     down uses `transform`, so each can have its own easing. */
+  .confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .confetti > i {
+    position: absolute;
+    animation:
+      confetti-out var(--time) cubic-bezier(0.1, 0.7, 0.5, 1) both,
+      confetti-fall var(--time) both;
+  }
+  @keyframes confetti-out {
+    from {
+      translate: -50% -50%;
+    }
+    to {
+      translate: calc(var(--x) - 50%) -50%;
+    }
+  }
+  @keyframes confetti-fall {
+    from {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+    }
+    35% {
+      transform: translateY(var(--rise));
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+    }
+    75% {
+      opacity: 1;
+    }
+    to {
+      transform: translateY(var(--fall));
+      opacity: 0;
     }
   }
 
@@ -501,6 +602,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Printing includes what hasn't been scrolled to yet. */
+@media print {
   .reveal {
     opacity: 1;
     transform: none;

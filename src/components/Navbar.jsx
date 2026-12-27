@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import Collapse from './Collapse'
 import Container from './Container'
 import Icon from './Icon'
 import ThemeToggle from './ThemeToggle'
@@ -57,7 +58,7 @@ export default function Navbar({ stickyOffset = 36, hideOnScroll = false }) {
 
   return (
     <header
-      className={`sticky z-40 border-b border-edge bg-ground/85 backdrop-blur-sm transition-transform duration-300 after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-accent/35 ${
+      className={`sticky z-40 border-b border-edge bg-ground/85 backdrop-blur-sm transition-transform duration-300 after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-faint ${
         isHidden ? '-translate-y-full' : 'translate-y-0'
       }`}
       style={{ top: stickyOffset }}
@@ -91,17 +92,22 @@ export default function Navbar({ stickyOffset = 36, hideOnScroll = false }) {
               className="-mr-2 p-2 text-muted transition-colors hover:text-ink sm:hidden"
               aria-expanded={open}
               aria-controls="mobile-nav"
+              aria-label="Menu"
             >
-              <Icon name={open ? 'close' : 'menu'} className="h-5 w-5" title="Menu" />
+              {/* Both icons share one spot, and turn as one fades into the other. */}
+              <span className="grid *:col-start-1 *:row-start-1 *:h-5 *:w-5 *:transition-[rotate,opacity] *:duration-300">
+                <Icon name="menu" className={open ? 'rotate-90 opacity-0' : ''} />
+                <Icon name="close" className={open ? '' : '-rotate-90 opacity-0'} />
+              </span>
             </button>
           </div>
         </nav>
       </Container>
 
-      {open ? (
-        <div id="mobile-nav" className="border-t border-edge sm:hidden">
-          <Container>
-            <ul className="flex flex-col py-2">
+      <div className="sm:hidden">
+        <Collapse id="mobile-nav" open={open}>
+          <Container className="border-t border-edge">
+            <ul className="flex flex-wrap justify-between gap-x-4 px-3 py-2 min-[360px]:px-6">
               {navLinks.map((link) => (
                 <li key={link.to}>
                   <NavLink
@@ -117,8 +123,8 @@ export default function Navbar({ stickyOffset = 36, hideOnScroll = false }) {
               ))}
             </ul>
           </Container>
-        </div>
-      ) : null}
+        </Collapse>
+      </div>
     </header>
   )
 }

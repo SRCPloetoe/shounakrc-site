@@ -31,7 +31,7 @@ export default function BlogPost() {
     <Container className="py-14 sm:py-20">
       <Link
         to="/blog"
-        className="inline-flex items-center gap-2 text-sm text-faint transition-colors duration-200 hover:text-accent"
+        className="inline-flex items-center gap-2 rounded-sm border border-edge-strong bg-edge px-4 py-2 font-display text-sm font-semibold text-ink transition-colors duration-200 hover:bg-edge-strong"
       >
         <Icon name="arrowLeft" className="h-4 w-4" />
         All posts

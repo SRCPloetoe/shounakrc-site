@@ -1,5 +1,5 @@
-// The page background's color: soft glows along the left and right edges,
-// arranged differently on every load. Backdrop.jsx renders them; the colors and
+// The page background's color: soft glows along the left and right edges, in
+// sheets about a screen tall and arranged differently on every load. Backdrop.jsx renders them; the colors and
 // how strong they are live in index.css under "Backdrop".
 
 const OTHERS = ['orange', 'blue', 'purple']
@@ -26,9 +26,9 @@ const glow = (color, size, drift) => ({
 })
 
 /**
- * One glow per band per side (top, middle, and bottom), plus two large ones
- * behind the content, which the mask in index.css keeps faint. Returns inline
- * styles.
+ * One sheet: a glow per band per side (top, middle, and bottom), plus two large
+ * ones behind the content, which the shade in index.css keeps faint. Returns
+ * inline styles.
  */
 export function randomGlows() {
   // Half the glows are red: three of the six on the edges, with at least one on

@@ -2,7 +2,7 @@
 
 The personal website of Shounak Ray Chaudhuri, an engineering student at Caltech working on autonomous vehicles, computer vision, and robotics.
 
-**Visit it at [shounakrc.com](https://shounakrc.com).** It's still in development, so some content is placeholder text.
+**Visit it at [shounakrc.com](https://shounakrc.com).** It's still in development: the first blog post is on its way, and some of the stats are sample data.
 
 ## What's on it
 
@@ -12,7 +12,14 @@ The personal website of Shounak Ray Chaudhuri, an engineering student at Caltech
 - **About:** background and motivation
 - **Stats:** charts of hours slept, exercised, and worked each day. Sleep is real data; exercise and work are sample data for now, and labeled that way.
 
-There are dark and light themes, and a pixelated animal or two if you click around or get lucky.
+There are dark and light themes, a street scanned by lidar behind the home page (on larger screens), and a pixelated animal or two if you click around or get lucky.
+
+### Planned
+
+- A link to book time on my calendar
+- Tutoring services
+- Paid engineering freelancing
+- Stats that update daily, including real exercise and work hours
 
 ## How it works
 
@@ -30,10 +37,14 @@ It's a static site: there's no server or database, just files built ahead of tim
 A few parts that might be interesting to read:
 
 - **Margin notes** (`src/components/ArticleLayout.jsx`): footnotes and figures are written inline in the article, then placed in the right-hand column level with the line that mentions them, and moved down when they'd overlap. On small screens figures go back into the text, and footnotes open in a popup when their number is tapped.
+- **Lidar street** (`src/lib/pointCloud.js`, `streetScenes.js`, `streetModels.js`): a point cloud drawn with WebGL. Each visit picks one of four streets and one of two scanning beams. [Try the freeway with a rotating beam](https://shounakrc.com/?street=freeway&beam=rotate).
+- **Water drop** (`src/lib/dropLens.js`): the background colors bend around the mouse as if seen through a drop of water. CSS can't do that in every browser, so each pixel's color is worked out in JavaScript.
+- **Looping carousels** (`src/components/Carousel.jsx`): slides that are out of sight move to whichever end needs them, so going past the last image leads straight to the first.
 - **Charts** (`src/components/HoursChart.jsx`): drawn directly as SVG, without a chart library. Color shows how close each day was to a target.
 - **Flowing gradient text** (`src/index.css`, `src/lib/gradient.js`): CSS only, with a random starting point on each visit.
 - **Pixel animals** (`src/lib/dog.js`, `src/lib/cat.js`): each frame is drawn as rows of text characters, and every animal gets its own random coat.
 - **Email addresses** (`src/components/ObfuscatedEmail.jsx`): never appear in order in the page's code, to make them harder for spam bots to collect.
+- **Images** (`public/media/`): WebP, at most 1800px on the longest side, so pages load faster on slow connections.
 
 Animations are turned off for visitors whose device is set to reduce motion.
 
@@ -45,7 +56,7 @@ src/
   components/   shared pieces of the interface
   data/         projects, research, posts, links, and other content
   content/      the About text and blog articles, in MDX
-  lib/          helpers for stats, themes, and pixel animals
+  lib/          helpers for stats, themes, backgrounds, animations, and pixel animals
 public/         images, the CV, and stats.json
 ```
 

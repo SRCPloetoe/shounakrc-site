@@ -4,11 +4,12 @@
 // ascending hours: level 0 is red, level 1 is green, and hours in between are
 // blended. Values past either end keep that end's color. `averageSpans` maps a
 // range to the trailing averages the viewer can pick from there; ranges not
-// listed always use the default.
+// listed always use the default. `note` is shown in a box under the title.
 export const statSections = [
   {
     key: 'sleep',
     title: 'Daily sleep duration',
+    note: 'This is static past data. It will update live once I’ve fully integrated the site with my Notion database.',
     windows: [5, 14, 30, 90, 360],
     scale: [
       { hours: 4.5, level: 0 },

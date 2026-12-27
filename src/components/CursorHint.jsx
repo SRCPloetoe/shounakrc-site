@@ -5,30 +5,36 @@ import ImageSlot from './ImageSlot'
 const OFFSET = 9
 const EDGE = 8
 
+/** How long a tapped hint takes to fade out, matching --animate-fade-down. */
+const LEAVE_MS = 150
+
 /**
  * Small box that follows the mouse, below and to the right of it, while it is
  * over anything with a `data-hint` (text) or `data-hint-image` (an image
- * path, see ImageHint) attribute. Mounted once in Layout. Mouse
- * only: touch has no hover, and screen readers get the same text through
- * aria-description on the element itself.
+ * path, see ImageHint) attribute. Mounted once in Layout. Touch
+ * has no hover, so there it only appears for elements that also have
+ * `data-hint-tap`: tapping one shows its hint just below it, until a tap elsewhere
+ * or a scroll. Screen readers get the same text through aria-description on the
+ * element itself.
  */
 export default function CursorHint() {
   const [target, setTarget] = useState(null)
+  const [leaving, setLeaving] = useState(false)
   const boxRef = useRef(null)
-  const pointer = useRef({ x: 0, y: 0 })
+  const pointer = useRef({ x: 0, y: 0, top: 0 }) // `top` is what to clear when there's no room below
 
   // Written straight to the DOM so following the mouse doesn't re-render.
   const place = () => {
     const box = boxRef.current
     if (!box) return
-    const { x, y } = pointer.current
+    const { x, y, top: clear } = pointer.current
     const { offsetWidth: width, offsetHeight: height } = box
     const { clientWidth, clientHeight } = document.documentElement
 
     const left = Math.max(EDGE, Math.min(x + OFFSET, clientWidth - width - EDGE))
-    // No room below: sit above the pointer rather than underneath it.
+    // No room below: sit above the pointer (or tapped element) instead of over it.
     const fitsBelow = y + OFFSET + height + EDGE <= clientHeight
-    const top = fitsBelow ? y + OFFSET : y - OFFSET - height
+    const top = fitsBelow ? y + OFFSET : clear - OFFSET - height
     box.style.transform = `translate(${left}px, ${top}px)`
   }
 
@@ -38,22 +44,65 @@ export default function CursorHint() {
   useEffect(() => {
     const follow = (event) => {
       if (event.pointerType !== 'mouse') return
-      pointer.current = { x: event.clientX, y: event.clientY }
-      setTarget(event.target.closest?.('[data-hint], [data-hint-image]') ?? null)
+      pointer.current = { x: event.clientX, y: event.clientY, top: event.clientY }
+      show(event.target.closest?.('[data-hint], [data-hint-image]') ?? null)
       place()
     }
-    const hide = () => setTarget(null)
+    let timer = 0
+    const show = (element) => {
+      window.clearTimeout(timer)
+      setLeaving(false)
+      setTarget(element)
+    }
+    const hide = () => show(null)
+    // For taps: with a mouse, a hint that lingers would get in the way.
+    const fadeOut = () => {
+      window.clearTimeout(timer)
+      setLeaving(true)
+      timer = window.setTimeout(hide, LEAVE_MS)
+    }
+
+    // A scroll ends in pointercancel, so a pointerup from a finger is a real tap.
+    let tapped = false
+    const tap = (event) => {
+      tapped = event.pointerType !== 'mouse'
+      if (!tapped) return
+      const element = event.target.closest?.('[data-hint-tap]')
+      if (!element) return fadeOut()
+      const box = element.getBoundingClientRect()
+      pointer.current = { x: box.left - OFFSET, y: box.bottom, top: box.top }
+      show(element)
+      place()
+    }
+    // The click that follows a tap mustn't close what the tap just opened.
+    const onClick = () => {
+      if (!tapped) hide()
+    }
+    // Lifting a finger counts as leaving the page too.
+    const onLeave = (event) => {
+      if (event.pointerType === 'mouse') hide()
+    }
+    const onScroll = () => {
+      if (!tapped) return
+      tapped = false // once is enough, since scrolling fires this constantly
+      fadeOut()
+    }
 
     document.addEventListener('pointermove', follow)
     // Also fires when scrolling moves something new under a still pointer.
     document.addEventListener('pointerover', follow)
-    document.addEventListener('click', hide)
-    document.documentElement.addEventListener('pointerleave', hide)
+    document.addEventListener('pointerup', tap)
+    document.addEventListener('click', onClick)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
     return () => {
+      window.clearTimeout(timer)
       document.removeEventListener('pointermove', follow)
       document.removeEventListener('pointerover', follow)
-      document.removeEventListener('click', hide)
-      document.documentElement.removeEventListener('pointerleave', hide)
+      document.removeEventListener('pointerup', tap)
+      document.removeEventListener('click', onClick)
+      window.removeEventListener('scroll', onScroll)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
     }
   }, [])
 
@@ -68,7 +117,9 @@ export default function CursorHint() {
     >
       <div
         key={image ?? text}
-        className={`animate-fade-up rounded-sm border border-edge-strong bg-raised text-sm leading-snug text-ink [animation-duration:150ms] ${
+        className={`rounded-sm border border-edge-strong bg-raised text-sm leading-snug text-ink [animation-duration:150ms] ${
+          leaving ? 'animate-fade-down' : 'animate-fade-up'
+        } ${
           image ? 'overflow-hidden' : 'px-2.5 py-1.5'
         }`}
       >

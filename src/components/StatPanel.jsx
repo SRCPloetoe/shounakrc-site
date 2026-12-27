@@ -74,6 +74,7 @@ export default function StatPanel({
   scale,
   series,
   sample,
+  note,
 }) {
   const [range, setRange] = useState(defaultWindow)
   const [chosenSpan, setChosenSpan] = useState(AVERAGE_SPAN)
@@ -91,9 +92,11 @@ export default function StatPanel({
         <div>
           <h2 className="font-display text-xl font-semibold text-ink">{title}</h2>
           <p className="mt-1 text-sm text-muted">{blurb}</p>
-          {sample ? (
+          {sample || note ? (
             <p className="mt-3 inline-block rounded-sm border border-accent px-3 py-1.5 text-sm text-ink">
-              Sample data: these numbers are made up while this page is being built.
+              {sample
+                ? 'This is sample data for the time being, until this site is fully integrated with my Notion database.'
+                : note}
             </p>
           ) : null}
         </div>

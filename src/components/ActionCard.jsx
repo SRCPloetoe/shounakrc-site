@@ -2,17 +2,19 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon'
 
 const base =
-  'group relative flex items-center justify-between gap-4 overflow-hidden rounded-sm border px-5 py-4 transition-all duration-200'
+  'group relative flex items-center justify-between gap-4 overflow-hidden rounded-sm border px-4 py-4 lg:px-5 transition-all duration-200'
 
+// On desktop, hovering also fills the card in, hiding most of the street behind it.
 const variants = {
-  default: 'border-edge-strong text-ink hover:border-accent hover:text-accent',
-  accent: 'border-accent bg-accent/10 text-ink hover:bg-accent/20',
+  default: 'border-edge-strong text-ink hover:border-accent hover:text-accent lg:hover:bg-panel/85',
+  accent:
+    'border-accent bg-accent/10 text-ink hover:bg-accent/20 lg:hover:bg-[color-mix(in_srgb,var(--color-accent)_30%,var(--color-panel))]/85',
 }
 
 function Content({ icon, children }) {
   return (
     <>
-      <span className="relative z-10 min-w-0 text-lg leading-tight font-semibold">{children}</span>
+      <span className="relative z-10 min-w-0 text-base leading-tight lg:text-lg font-semibold">{children}</span>
       <Icon
         name={icon}
         className="pointer-events-none absolute -right-3 -bottom-3 h-16 w-16 opacity-10 transition-opacity duration-200 group-hover:opacity-20"
@@ -21,7 +23,7 @@ function Content({ icon, children }) {
   )
 }
 
-/** Bigger, card-shaped version of ButtonLink for the home page's desktop rail. */
+/** Card-shaped link for the home page's buttons, with a large faint icon. */
 export function ActionCardLink({
   to,
   icon,
@@ -66,7 +68,7 @@ export function ActionCardButton({
   )
 }
 
-/** Bigger, card-shaped version of ButtonAnchor for the home page's desktop rail. */
+/** The same card for a file or another site. */
 export function ActionCardAnchor({
   href,
   icon,

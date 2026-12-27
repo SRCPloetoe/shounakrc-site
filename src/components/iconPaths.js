@@ -8,6 +8,7 @@ import {
   siDassaultsystemes,
   siDiscord,
   siDocker,
+  siFfmpeg,
   siGit,
   siGithub,
   siGooglescholar,
@@ -31,6 +32,7 @@ import {
   siUbuntu,
   siUnity,
   siUnrealengine,
+  siYolo,
   siYoutube,
 } from 'simple-icons'
 
@@ -66,6 +68,40 @@ const BRAND_ICONS = {
 // Skill chips. Anything not listed here falls back to the generic 'skill' mark,
 // so unknown tools still render cleanly.
 const SKILL_ICONS = {
+  // Drawn for this site, as outlines like the UI icons below: these are
+  // techniques or protocols, or have no mark in simple-icons.
+  // A printer's frame and nozzle over a part in layers.
+  '3dprinting': {
+    paths: ['M4 20V3h16v17', 'M2 20h20', 'M9.5 3v4l2.5 3 2.5-3V3', 'M9.5 13.5h5', 'M8 16.75h8'],
+  },
+  // An end mill cutting a slot.
+  cnc: {
+    paths: [
+      'M7.5 2.5h9v4h-9z',
+      'M9.5 6.5v10h5v-10',
+      'M9.5 11.5l5-3',
+      'M9.5 15.5l5-3',
+      'M2 12.5h4.5v8h11v-8H22',
+    ],
+  },
+  // A toolpath going back and forth, with the tool at its end.
+  cam: {
+    paths: ['M3 4h18v6.5H3V17h10.5', 'M17.25 13.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z'],
+  },
+  // An iron touching a joint on a board.
+  soldering: {
+    paths: [
+      'M13 8l5.5-5.5 3 3L16 11z',
+      'M14.5 9.5L9 15',
+      'M2 20.5h20',
+      'M4 20.5c.4-3.6 1.8-5.5 4-5.5s3.6 1.9 4 5.5',
+      'M6 11.5c-1.8-1.6 1.6-3.2 0-5',
+    ],
+  },
+  // Messages both ways over one open connection.
+  websockets: {
+    paths: ['M3 4v16', 'M21 4v16', 'M7 8.5h10', 'M14 5.5l3 3-3 3', 'M17 15.5H7', 'M10 12.5l-3 3 3 3'],
+  },
   python: brand(siPython),
   'c++': brand(siCplusplus),
   c: brand(siC),
@@ -93,6 +129,8 @@ const SKILL_ICONS = {
   ubuntu: brand(siUbuntu),
   tensorflow: brand(siTensorflow),
   lua: brand(siLua),
+  ffmpeg: brand(siFfmpeg),
+  yolo: brand(siYolo),
   // No official CUDA mark in simple-icons — CUDA is NVIDIA's platform, so it
   // borrows the NVIDIA glyph.
   cuda: brand(siNvidia),

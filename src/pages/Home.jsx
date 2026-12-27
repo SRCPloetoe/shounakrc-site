@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react'
 import Carousel from '../components/Carousel'
 import Container from '../components/Container'
 import Reveal from '../components/Reveal'
-import { ButtonAnchor, ButtonLink } from '../components/Button'
 import { ActionCardAnchor, ActionCardButton, ActionCardLink } from '../components/ActionCard'
 import { heroSlides, homeHints } from '../data/home'
 import { site } from '../data/site'
 import { postsByDate, upcomingPosts } from '../data/posts'
+import useMediaQuery from '../hooks/useMediaQuery'
 import { asset } from '../lib/asset'
 import { peekCat } from '../lib/cat'
 import { runDog } from '../lib/dog'
@@ -17,6 +17,7 @@ const CAT_CHANCE = 0.1
 export default function Home() {
   const latestPost = postsByDate[0]
   const hasUpcoming = upcomingPosts.length > 0
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
   const carouselRef = useRef(null)
   const railRef = useRef(null)
 
@@ -49,23 +50,30 @@ export default function Home() {
   }, [])
 
   return (
-    <Container className="pt-8 pb-6 sm:pt-12 sm:pb-8">
-      <section className="animate-fade-up">
-        <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+    // Centered between the navbar and footer when there's room to spare. The top and
+    // bottom padding differ to make the visible gaps equal: the name's line box adds a
+    // few pixels above its letters, and <main> adds space above the footer.
+    <Container className="my-auto pt-3.5 sm:pt-4 lg:pt-12 lg:pb-6.5">
+      {/* @container, so the name can size itself to the page's content width. */}
+      <section className="@container animate-fade-up">
+        <h1 className="hero-name font-display font-bold tracking-tight text-ink">
           {site.name}
         </h1>
-        <p className="mt-3 font-mono text-base text-muted sm:text-lg">
+        <p className="hero-tagline mt-2 lg:mt-3 font-mono text-muted">
           {site.tagline}
         </p>
       </section>
 
-      <div className="mt-12 lg:flex lg:items-start lg:gap-16">
+      <div className="mt-5 lg:mt-12 lg:flex lg:items-start lg:gap-16">
         <Reveal delay={80} className="lg:w-[32rem] lg:shrink-0">
           <Carousel
             images={heroSlides}
             autoplay
             showCaptions
             showCounter
+            compact
+            captionLines={isDesktop ? 1 : 2}
+            captionGap="mt-3"
             aspect="1/1"
             frameRef={carouselRef}
             randomStartMax={3}
@@ -73,39 +81,37 @@ export default function Home() {
           />
         </Reveal>
 
-        {/* Compact row below the carousel on phones/tablets. */}
-        <div className="mt-12 flex flex-wrap gap-3 lg:hidden">
-          <Reveal delay={140}>
-            <ButtonLink to="/about" hint={homeHints.about}>About me</ButtonLink>
-          </Reveal>
-          <Reveal delay={180}>
-            <ButtonLink to="/research" hint={homeHints.research} variant="accent">
-              My research
-            </ButtonLink>
-          </Reveal>
-          <Reveal delay={220}>
-            <ButtonLink to="/projects" hint={homeHints.projects}>My projects</ButtonLink>
-          </Reveal>
-          <Reveal delay={260}>
-            <ButtonLink to="/blog" hint={homeHints.blog}>My posts</ButtonLink>
-          </Reveal>
-          <Reveal delay={300}>
-            <ButtonAnchor href={asset(site.cv)} icon="download">
-              Download CV
-            </ButtonAnchor>
-          </Reveal>
-          <Reveal delay={340}>
-            <ButtonLink to="/stats" hint={homeHints.stats} icon="chart">
-              Stats
-            </ButtonLink>
-          </Reveal>
+        {/* Grid below the carousel on phones/tablets. It fades in on load rather than
+            on scroll, so buttons at the bottom of a phone's screen aren't hidden. */}
+        <div className="animate-fade-up mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 lg:hidden">
+          <ActionCardLink to="/about" hint={homeHints.about} icon="user">
+            About me
+          </ActionCardLink>
+          <ActionCardLink to="/research" hint={homeHints.research} icon="skill" variant="accent">
+            My research
+          </ActionCardLink>
+          <ActionCardLink to="/projects" hint={homeHints.projects} icon="wrench" variant="accent">
+            My projects
+          </ActionCardLink>
+          <ActionCardLink to="/blog" hint={homeHints.blog} icon="book">
+            My posts
+          </ActionCardLink>
+          <ActionCardAnchor href={asset(site.cv)} icon="download">
+            Download CV
+          </ActionCardAnchor>
+          <ActionCardLink to="/stats" hint={homeHints.stats} icon="chart">
+            Stats
+          </ActionCardLink>
           {/* Always the newest published post here, even if one is upcoming. */}
           {latestPost ? (
-            <Reveal delay={380}>
-              <ButtonLink to={`/blog/${latestPost.slug}`} hint={latestPost.title}>
-                Latest post
-              </ButtonLink>
-            </Reveal>
+            <ActionCardLink
+              to={`/blog/${latestPost.slug}`}
+              hint={latestPost.title}
+              icon="arrowRight"
+              className="col-span-full"
+            >
+              Latest post
+            </ActionCardLink>
           ) : null}
         </div>
 

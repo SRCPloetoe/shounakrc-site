@@ -31,9 +31,9 @@ export default function About() {
           }
           portrait={
             <ImageSlot
-              src="/media/about/portrait.png"
+              src="/media/about/portrait.webp"
               alt="Portrait of Shounak Ray Chaudhuri"
-              className="aspect-square w-48 shrink-0 rounded-sm border border-edge sm:w-64"
+              className="aspect-square w-36 shrink-0 rounded-sm border border-edge sm:w-44"
             />
           }
         >
@@ -41,7 +41,7 @@ export default function About() {
         </ArticleLayout>
       </MDXProvider>
 
-      <Reveal as="section" className="mt-20 border-t border-edge pt-10">
+      <Reveal as="section" className="mt-10 border-t border-edge pt-10">
         <h2 className="font-display text-xl font-semibold text-ink">Online presence</h2>
 
         <ul className="mt-5 flex flex-wrap gap-5">

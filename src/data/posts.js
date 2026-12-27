@@ -18,6 +18,7 @@
 //
 // To announce one that isn't written yet, add an entry with `upcoming: true` and
 // no date. It needs no .mdx file, has no page of its own, and is listed first.
+// `expected` is optional: roughly when it's planned for, shown as written.
 
 const modules = import.meta.glob('../content/blog/*.mdx', { eager: true })
 
@@ -25,9 +26,10 @@ export const posts = [
   {
     slug: 'upcoming-post',
     upcoming: true,
-    title: 'Placeholder Title for an Upcoming Post',
-    subtitle: 'Placeholder subtitle — click the title above',
-    summary: 'Placeholder summary. Say what the post will cover and who it is for.',
+    expected: 'Jan 2027',
+    title: 'Everything I Wish I Knew In High School (Caltech Freshman)',
+    subtitle: 'My advice for high school students on academics, extracurriculars, college apps, and life',
+    summary: 'This upcoming blog post and YouTube video will cover all of my advice for high school students, including academics, extracurriculars, college applications, and general advice. It will also include most of my full college applications (essays, activities, awards, etc.) and other resources for high school students.',
     links: [],
   },
 ]

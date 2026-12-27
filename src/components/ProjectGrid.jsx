@@ -4,16 +4,18 @@ import OngoingCard from './OngoingCard'
 import ProjectCard from './ProjectCard'
 import ProjectModal from './ProjectModal'
 import Reveal from './Reveal'
+import useStagger from '../hooks/useStagger'
 
 /** 3 columns on desktop, 2 on tablet, 1 on phones. */
 export default function ProjectGrid({ projects }) {
   const [active, setActive] = useState(null)
+  const stagger = useStagger(120)
 
   return (
     <>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project, index) => (
-          <Reveal key={project.slug} delay={(index % 3) * 80}>
+        {projects.map((project) => (
+          <Reveal key={project.slug} stagger={stagger}>
             {project.ongoing ? (
               <OngoingCard project={project} />
             ) : (
@@ -22,7 +24,7 @@ export default function ProjectGrid({ projects }) {
           </Reveal>
         ))}
 
-        <Reveal delay={(projects.length % 3) * 80}>
+        <Reveal stagger={stagger}>
           <ComingSoonCard />
         </Reveal>
       </div>

@@ -1,8 +1,8 @@
-// Home hero carousel. PLACEHOLDER — drop 4:3 landscape images into
-// public/media/home/carousel/ named home-carousel-NN.png and edit the captions.
+// Home carousel, shown square. Images live in
+// public/media/home/carousel/ named home-carousel-NN.webp.
 
 const slide = (n, caption) => ({
-  src: `/media/home/carousel/home-carousel-${String(n).padStart(2, '0')}.png`,
+  src: `/media/home/carousel/home-carousel-${String(n).padStart(2, '0')}.webp`,
   caption,
 })
 

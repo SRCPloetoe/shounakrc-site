@@ -52,6 +52,10 @@ export const emails = {
   personal: { user: 'src ploetoe', domain: 'gmail', tld: 'com' },
 }
 
+/** Shown on every obfuscated address: beside the cursor, or on tap on a touchscreen. */
+export const emailHint =
+  'Email addresses are obfuscated like this to prevent AI scrapers from spamming my inbox. Just replace [at] with @ and [dot] with . when typing my email.'
+
 export const navLinks = [
   { to: '/research', label: 'Research' },
   { to: '/projects', label: 'Projects' },

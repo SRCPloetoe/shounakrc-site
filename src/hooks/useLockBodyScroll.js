@@ -1,19 +1,24 @@
 import { useEffect } from 'react'
 
-/** Freezes background scrolling while a modal is open. */
+/**
+ * Freezes background scrolling while a modal is open. The lock goes on <html>,
+ * not <body>: index.css sets overflow-x on both, and then the browser scrolls the
+ * page by <html>'s overflow alone.
+ */
 export default function useLockBodyScroll(locked) {
   useEffect(() => {
     if (!locked) return
 
-    const previous = document.body.style.overflow
-    const scrollbar = window.innerWidth - document.documentElement.clientWidth
+    const root = document.documentElement
+    const previous = root.style.overflow
+    const scrollbar = window.innerWidth - root.clientWidth
 
-    document.body.style.overflow = 'hidden'
+    root.style.overflow = 'hidden'
     // Compensate for the vanished scrollbar so the page doesn't shift.
     if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`
 
     return () => {
-      document.body.style.overflow = previous
+      root.style.overflow = previous
       document.body.style.paddingRight = ''
     }
   }, [locked])

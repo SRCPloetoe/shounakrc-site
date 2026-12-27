@@ -1,13 +1,16 @@
 import { useEffect, useRef } from 'react'
+import { revealOnScroll } from '../lib/reveal'
 
 /**
  * Fades + lifts its children into view once, the first time they intersect.
  * Pairs with the .reveal / .is-visible rules in index.css, which no-op under
- * prefers-reduced-motion.
+ * prefers-reduced-motion. Pass `stagger` (from useStagger) to have a group appear
+ * one at a time.
  */
 export default function Reveal({
   as: Tag = 'div',
   delay = 0,
+  stagger,
   className = '',
   children,
   ...rest
@@ -15,27 +18,8 @@ export default function Reveal({
   const ref = useRef(null)
 
   useEffect(() => {
-    const node = ref.current
-    if (!node) return
-
-    if (!('IntersectionObserver' in window)) {
-      node.classList.add('is-visible')
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          node.classList.add('is-visible')
-          observer.disconnect()
-        }
-      },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.05 },
-    )
-
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
+    if (ref.current) return revealOnScroll(ref.current, { stagger })
+  }, [stagger])
 
   return (
     <Tag
