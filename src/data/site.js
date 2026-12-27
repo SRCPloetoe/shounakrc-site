@@ -59,6 +59,6 @@ export const emailHint =
 export const navLinks = [
   { to: '/research', label: 'Research' },
   { to: '/projects', label: 'Projects' },
-  { to: '/blog', label: 'Blog' },
   { to: '/about', label: 'About' },
+  { to: '/blog', label: 'Blog' },
 ]

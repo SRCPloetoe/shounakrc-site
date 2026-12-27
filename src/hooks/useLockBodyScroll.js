@@ -19,7 +19,8 @@ export default function useLockBodyScroll(locked) {
 
     return () => {
       root.style.overflow = previous
-      document.body.style.paddingRight = ''
+      // Only if this added it: an image can open over a project's popup.
+      if (scrollbar > 0) document.body.style.paddingRight = ''
     }
   }, [locked])
 }

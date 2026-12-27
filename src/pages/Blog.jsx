@@ -1,11 +1,13 @@
-import { useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ComingSoonIcon, ComingSoonText } from '../components/ComingSoon'
 import Container from '../components/Container'
 import Icon from '../components/Icon'
+import PreviewDialog from '../components/PreviewDialog'
 import Reveal from '../components/Reveal'
 import { formatDateParts, postsByDate, upcomingPosts } from '../data/posts'
 import { runDog } from '../lib/dog'
+import { allowPreview } from '../lib/preview'
 
 function PostDate({ date }) {
   const { monthDay, year } = formatDateParts(date)
@@ -26,11 +28,11 @@ const soonClass = `${buttonClass} border-edge-strong bg-edge text-ink hover:bg-e
 
 /**
  * One entry in the list. An upcoming post has nothing to open, so its title and
- * button send a dog past instead.
+ * button send a dog past instead, unless it can be previewed.
  */
-function PostItem({ post }) {
+function PostItem({ post, onPreview }) {
   const trackRef = useRef(null)
-  const sendDog = () => runDog(trackRef.current)
+  const onOpen = () => (post.preview ? onPreview(post) : runDog(trackRef.current))
 
   return (
     <article className="group relative py-6">
@@ -53,8 +55,8 @@ function PostItem({ post }) {
             {post.upcoming ? (
               <button
                 type="button"
-                onClick={sendDog}
-                aria-description="Not published yet"
+                onClick={onOpen}
+                aria-description={post.preview ? 'Opens a preview' : 'Not published yet'}
                 className="block text-left"
               >
                 {post.title}
@@ -92,11 +94,18 @@ function PostItem({ post }) {
         {post.upcoming ? (
           <button
             type="button"
-            onClick={sendDog}
-            aria-label={`Coming soon: ${post.title}`}
+            onClick={onOpen}
+            aria-label={`${post.preview ? 'Preview' : 'Coming soon'}: ${post.title}`}
             className={soonClass}
           >
-            Coming soon
+            {post.preview ? (
+              <span className="inline-flex items-center gap-2">
+                Preview
+                <Icon name="arrowRight" className="h-4 w-4" />
+              </span>
+            ) : (
+              'Coming soon'
+            )}
           </button>
         ) : (
           <Link to={`/blog/${post.slug}`} aria-label={`Read ${post.title}`} className={readClass}>
@@ -119,6 +128,24 @@ function PostItem({ post }) {
 
 export default function Blog() {
   const listed = [...upcomingPosts, ...postsByDate]
+  const navigate = useNavigate()
+
+  // Set when someone went straight to a preview: BlogPost sends them here to accept
+  // the warning first, with the heading their link was for.
+  const { state: sentBack } = useLocation()
+  const [preview, setPreview] = useState(
+    () => upcomingPosts.find((post) => post.preview && post.slug === sentBack?.preview) ?? null,
+  )
+
+  const openPreview = () => {
+    allowPreview(preview.slug)
+    navigate(`/blog/${preview.slug}${sentBack?.hash ?? ''}`, { replace: Boolean(sentBack) })
+  }
+  const closePreview = useCallback(() => {
+    setPreview(null)
+    // Forgotten, so reloading doesn't bring the popup back.
+    if (sentBack) navigate('/blog', { replace: true, state: null })
+  }, [navigate, sentBack])
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
@@ -134,7 +161,7 @@ export default function Blog() {
       <ul className="mt-12 divide-y-2 divide-edge-strong border-y-2 border-edge-strong">
         {listed.map((post, index) => (
           <Reveal as="li" key={post.slug} delay={index * 60}>
-            <PostItem post={post} />
+            <PostItem post={post} onPreview={setPreview} />
           </Reveal>
         ))}
 
@@ -152,6 +179,8 @@ export default function Blog() {
           </p>
         </Reveal>
       </ul>
+
+      {preview ? <PreviewDialog onConfirm={openPreview} onClose={closePreview} /> : null}
     </Container>
   )
 }

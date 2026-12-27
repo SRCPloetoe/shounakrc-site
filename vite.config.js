@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import rehypeSlug from 'rehype-slug'
+import rehypeSections from './scripts/rehype-sections.mjs'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -29,7 +30,7 @@ export default defineConfig({
       ...mdx({
         providerImportSource: '@mdx-js/react',
         remarkPlugins: [remarkGfm, remarkMath],
-        rehypePlugins: [rehypeSlug, rehypeKatex],
+        rehypePlugins: [rehypeSections, rehypeSlug, rehypeKatex],
       }),
     },
     react({ include: /\.(jsx|js|mdx|md)$/ }),

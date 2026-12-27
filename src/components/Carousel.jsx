@@ -2,6 +2,8 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import Collapse from './Collapse'
 import Icon from './Icon'
 import ImageSlot from './ImageSlot'
+import Lightbox from './Lightbox'
+import useMediaQuery from '../hooks/useMediaQuery'
 
 const AUTOPLAY_MS = 5000
 const SLIDE_MS = 500
@@ -32,6 +34,9 @@ function placeSlides(count, index, from) {
  * Autoplay (opt-in) pauses on hover, on focus, while the tab is hidden, and is
  * disabled outright under prefers-reduced-motion. `captionsOpen` folds the caption
  * away without removing it.
+ *
+ * On desktop, clicking an image opens the carousel full screen (`zoom={false}` turns
+ * that off). Both are this one component, so they're always on the same image.
  */
 export default function Carousel({
   images = [],
@@ -50,6 +55,7 @@ export default function Carousel({
   aspect = '4/3',
   frameRef,
   randomStartMax,
+  zoom = true,
 }) {
   const count = images.length
 
@@ -57,15 +63,26 @@ export default function Carousel({
   // among the first `randomStartMax` slides, and advances normally from there.
   // `from` is where the row slides from to reach `index`. It's a fraction when
   // the last move was interrupted, and outside the row when looping around.
-  const [{ index, from }, setMove] = useState(() => {
+  const [move, setMove] = useState(() => {
     const start =
       !randomStartMax || count === 0 ? 0 : Math.floor(Math.random() * Math.min(randomStartMax, count))
     return { index: start, from: start }
   })
+  const { index } = move
+  const rootRef = useRef(null)
   const trackRef = useRef(null)
   const [paused, setPaused] = useState(false)
   const [playing, setPlaying] = useState(autoplay)
   const dragStart = useRef(null)
+  const dragged = useRef(false)
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const canZoom = zoom && isDesktop
+  const [zoomOpen, setZoomOpen] = useState(false)
+  const zoomed = zoomOpen && canZoom
+  // Full screen starts paused, so the image someone opened stays put, without
+  // pausing the carousel on the page for good.
+  const [held, setHeld] = useState(false)
+  const running = playing && !(zoomed && held)
   const labelId = useId()
 
   // `target` may be one past either end, which loops around.
@@ -83,23 +100,14 @@ export default function Carousel({
   const prev = useCallback(() => go(index - 1), [go, index])
   const next = useCallback(() => go(index + 1), [go, index])
 
-  useLayoutEffect(() => {
-    if (from === index || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const slide = trackRef.current?.animate(
-      [{ transform: `translateX(${-from * 100}%)` }, { transform: `translateX(${-index * 100}%)` }],
-      { duration: SLIDE_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    )
-    return () => slide?.cancel()
-  }, [index, from])
-
   // Advance on a timer while playing and not paused.
   useEffect(() => {
-    if (!playing || paused || count < 2) return
+    if (!running || (paused && !zoomed) || count < 2) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const timer = window.setTimeout(next, AUTOPLAY_MS)
     return () => window.clearTimeout(timer)
-  }, [playing, paused, count, next])
+  }, [running, paused, zoomed, count, next])
 
   // Don't animate against a tab nobody is looking at.
   useEffect(() => {
@@ -108,7 +116,26 @@ export default function Carousel({
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
+  const togglePlaying = () => {
+    setPlaying(!running)
+    setHeld(false)
+  }
+
+  const openZoom = () => {
+    setHeld(true)
+    setZoomOpen(true)
+  }
+  const closeZoom = useCallback(() => {
+    setZoomOpen(false)
+    // Focus comes back here, which would otherwise count as someone using it.
+    requestAnimationFrame(() => setPaused(Boolean(rootRef.current?.matches(':hover'))))
+  }, [])
+
   const onKeyDown = (event) => {
+    if (event.key === 'Enter' && canZoom && event.target === event.currentTarget) {
+      event.preventDefault()
+      openZoom()
+    }
     if (event.key === 'ArrowLeft') {
       event.preventDefault()
       prev()
@@ -120,6 +147,7 @@ export default function Carousel({
   }
 
   const onPointerDown = (event) => {
+    dragged.current = false
     dragStart.current = event.clientX
   }
 
@@ -127,6 +155,7 @@ export default function Carousel({
     if (dragStart.current === null) return
     const delta = event.clientX - dragStart.current
     dragStart.current = null
+    dragged.current = Math.abs(delta) > 8
     if (Math.abs(delta) < 40) return
     if (delta < 0) next()
     else prev()
@@ -135,6 +164,13 @@ export default function Carousel({
   const onPointerCancel = () => {
     dragStart.current = null
   }
+
+  // The click that ends a drag isn't meant as one.
+  const onClickCapture = (event) => {
+    if (dragged.current) event.stopPropagation()
+    dragged.current = false
+  }
+  const dragHandlers = { onPointerDown, onPointerUp, onPointerCancel, onClickCapture }
 
   if (count === 0) {
     return (
@@ -145,17 +181,10 @@ export default function Carousel({
   }
 
   const current = images[index]
-  const places = placeSlides(count, index, from)
 
-  const dots =
+  const renderDots = (className, idle) =>
     showDots && count > 1 ? (
-      <div
-        className={`flex items-center justify-center gap-1.5 ${
-          compact
-            ? 'absolute bottom-2 left-1/2 -translate-x-1/2 rounded-sm border border-edge bg-ground/80 px-2 py-1.5'
-            : 'mt-3 flex-wrap'
-        }`}
-      >
+      <div className={`flex items-center justify-center gap-1.5 ${className}`}>
         {images.map((image, dotIndex) => (
           <button
             key={image.src ?? dotIndex}
@@ -164,15 +193,49 @@ export default function Carousel({
             aria-label={`Go to image ${dotIndex + 1}`}
             aria-current={dotIndex === index}
             className={`h-1.5 rounded-xs transition-all duration-200 ${
-              dotIndex === index ? 'w-5 bg-accent' : `w-1.5 hover:bg-muted ${compact ? 'bg-faint' : 'bg-edge-strong'}`
+              dotIndex === index ? 'w-5 bg-accent' : `w-1.5 hover:bg-muted ${idle}`
             }`}
           />
         ))}
       </div>
     ) : null
+  const dots = compact
+    ? renderDots(
+        'absolute bottom-2 left-1/2 -translate-x-1/2 rounded-sm border border-edge bg-ground/80 px-2 py-1.5',
+        'bg-faint',
+      )
+    : renderDots('mt-3 flex-wrap', 'bg-edge-strong')
+
+  // Every caption at once, with only the current one showing, so they all take up
+  // as much room as the longest.
+  const stackedCaptions = images.map((image, imageIndex) => (
+    <span
+      key={image.src ?? imageIndex}
+      aria-hidden={imageIndex !== index}
+      className={`col-start-1 row-start-1 ${imageIndex === index ? '' : 'invisible'}`}
+    >
+      {image.caption}
+    </span>
+  ))
+
+  const playButton = (className) =>
+    autoplay && count > 1 ? (
+      <button
+        type="button"
+        onClick={togglePlaying}
+        className={`rounded-sm border border-edge bg-ground/80 p-1.5 text-muted ${className}`}
+      >
+        <Icon
+          name={running ? 'pause' : 'play'}
+          className="h-3.5 w-3.5"
+          title={running ? 'Pause slideshow' : 'Play slideshow'}
+        />
+      </button>
+    ) : null
 
   return (
     <div
+      ref={rootRef}
       className={`group/carousel relative ${className}`}
       role="group"
       aria-roledescription="carousel"
@@ -185,32 +248,23 @@ export default function Carousel({
       tabIndex={0}
     >
       <span id={labelId} className="sr-only">
-        Image carousel, {count} images
+        Image carousel, {count} images{canZoom ? '. Press Enter for full screen' : ''}
       </span>
 
       <div
         ref={frameRef}
         className={`relative w-full touch-pan-y overflow-hidden border border-edge bg-panel select-none ${rounded}`}
         style={{ aspectRatio: aspect }}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerCancel}
+        {...dragHandlers}
       >
-        <div
-          ref={trackRef}
-          className="relative h-full w-full"
-          style={{ transform: `translateX(${-index * 100}%)` }}
-        >
-          {images.map((image, imageIndex) => (
-            <div
-              key={image.src ?? imageIndex}
-              className="absolute inset-y-0 w-full"
-              style={{ left: `${places[imageIndex] * 100}%` }}
-            >
-              <ImageSlot src={image.src} alt={image.alt ?? image.caption ?? ''} className="h-full w-full" />
-            </div>
-          ))}
-        </div>
+        <Slides
+          images={images}
+          move={move}
+          trackRef={trackRef}
+          onClick={
+            canZoom ? ({ target }) => (target.matches('img') ? openZoom() : undefined) : undefined
+          }
+        />
 
         {showArrows && count > 1 ? (
           <>
@@ -227,19 +281,9 @@ export default function Carousel({
           </span>
         ) : null}
 
-        {autoplay && count > 1 ? (
-          <button
-            type="button"
-            onClick={() => setPlaying((value) => !value)}
-            className="absolute bottom-2 left-2 rounded-sm border border-edge bg-ground/80 p-1.5 text-muted opacity-0 transition-opacity duration-200 group-hover/carousel:opacity-100 focus-visible:opacity-100"
-          >
-            <Icon
-              name={playing ? 'pause' : 'play'}
-              className="h-3.5 w-3.5"
-              title={playing ? 'Pause slideshow' : 'Play slideshow'}
-            />
-          </button>
-        ) : null}
+        {playButton(
+          'absolute bottom-2 left-2 opacity-0 transition-opacity duration-200 group-hover/carousel:opacity-100 focus-visible:opacity-100',
+        )}
       </div>
 
       {showCaptions ? (
@@ -250,36 +294,114 @@ export default function Carousel({
             }`}
             style={compact ? { minHeight: `${captionLines}lh` } : undefined}
           >
-            {fitCaptions
-              ? images.map((image, imageIndex) => (
-                  <span
-                    key={image.src ?? imageIndex}
-                    aria-hidden={imageIndex !== index}
-                    className={`col-start-1 row-start-1 ${imageIndex === index ? '' : 'invisible'}`}
-                  >
-                    {image.caption}
-                  </span>
-                ))
-              : current.caption}
+            {fitCaptions ? stackedCaptions : current.caption}
           </p>
         </Collapse>
       ) : null}
 
       {compact ? null : dots}
+
+      {zoomed ? (
+        <Lightbox
+          label={`Image carousel, ${count} images`}
+          onClose={closeZoom}
+          caption={
+            images.some((image) => image.caption) ? (
+              <p className="grid" aria-live="polite">
+                {stackedCaptions}
+              </p>
+            ) : null
+          }
+          controls={
+            count > 1 && (showDots || showCounter || autoplay) ? (
+              <div className="grid min-h-7 grid-cols-[1fr_auto_1fr] items-center gap-4">
+                <div className="flex">{playButton('transition-colors duration-200 hover:text-ink')}</div>
+                <div>{renderDots('flex-wrap', 'bg-faint')}</div>
+                {showCounter ? (
+                  <span className="justify-self-end font-mono text-xs text-muted">
+                    {index + 1}/{count}
+                  </span>
+                ) : null}
+              </div>
+            ) : null
+          }
+        >
+          <div className="h-full touch-pan-y overflow-hidden select-none" {...dragHandlers}>
+            <Slides images={images} move={move} imageClassName="bg-transparent!" />
+          </div>
+          {showArrows && count > 1 ? (
+            <>
+              <CarouselButton side="left" onClick={prev} label="Previous image" large />
+              <CarouselButton side="right" onClick={next} label="Next image" large />
+            </>
+          ) : null}
+        </Lightbox>
+      ) : null}
     </div>
   )
 }
 
-function CarouselButton({ side, onClick, label }) {
+/** The row of images, sliding to `move.index`. The page and full screen each have one. */
+function Slides({ images, move, trackRef, imageClassName = '', onClick }) {
+  const ownRef = useRef(null)
+  const ref = trackRef ?? ownRef
+  const shownMove = useRef(move)
+  const { index, from } = move
+  const places = placeSlides(images.length, index, from)
+
+  useLayoutEffect(() => {
+    // Full screen opens on the current image, without replaying the last slide.
+    if (shownMove.current === move) return
+    shownMove.current = move
+    if (from === index || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const slide = ref.current?.animate(
+      [{ transform: `translateX(${-from * 100}%)` }, { transform: `translateX(${-index * 100}%)` }],
+      { duration: SLIDE_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    )
+    return () => slide?.cancel()
+  }, [move, index, from, ref])
+
+  return (
+    <div
+      ref={ref}
+      onClick={onClick}
+      className={`relative h-full w-full ${onClick ? '[&_img]:cursor-(--cursor-action)' : ''}`}
+      style={{ transform: `translateX(${-index * 100}%)` }}
+    >
+      {images.map((image, imageIndex) => (
+        <div
+          key={image.src ?? imageIndex}
+          className="absolute inset-y-0 w-full"
+          style={{ left: `${places[imageIndex] * 100}%` }}
+        >
+          <ImageSlot
+            src={image.src}
+            alt={image.alt ?? image.caption ?? ''}
+            className={`h-full w-full ${imageClassName}`}
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** `large` is for full screen, where it's always showing. */
+function CarouselButton({ side, onClick, label, large = false }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`absolute top-1/2 -translate-y-1/2 ${
-        side === 'left' ? 'left-2' : 'right-2'
-      } rounded-sm border border-edge bg-ground/75 p-1.5 text-muted opacity-0 transition-all duration-200 hover:text-ink group-hover/carousel:opacity-100 focus-visible:opacity-100`}
+      className={`absolute top-1/2 -translate-y-1/2 rounded-sm border border-edge bg-ground/75 text-muted transition-all duration-200 hover:text-ink ${
+        large
+          ? `p-2.5 ${side === 'left' ? 'left-0' : 'right-0'}`
+          : `p-1.5 opacity-0 group-hover/carousel:opacity-100 focus-visible:opacity-100 ${side === 'left' ? 'left-2' : 'right-2'}`
+      }`}
     >
-      <Icon name={side === 'left' ? 'chevronLeft' : 'chevronRight'} className="h-4 w-4" title={label} />
+      <Icon
+        name={side === 'left' ? 'chevronLeft' : 'chevronRight'}
+        className={large ? 'h-6 w-6' : 'h-4 w-4'}
+        title={label}
+      />
     </button>
   )
 }

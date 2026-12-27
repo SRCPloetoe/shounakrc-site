@@ -76,6 +76,7 @@ export default function Home() {
             aspect="1/1"
             frameRef={carouselRef}
             randomStartMax={3}
+            zoom={false}
             className="mx-auto max-w-sm sm:max-w-md lg:max-w-lg"
           />
         </Reveal>
@@ -83,14 +84,14 @@ export default function Home() {
         {/* Grid below the carousel on phones/tablets. It fades in on load rather than
             on scroll, so buttons at the bottom of a phone's screen aren't hidden. */}
         <div className="animate-fade-up mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 lg:hidden">
-          <ActionCardLink to="/about" hint={homeHints.about} icon="user">
-            About me
-          </ActionCardLink>
           <ActionCardLink to="/research" hint={homeHints.research} icon="skill" variant="accent">
             My research
           </ActionCardLink>
           <ActionCardLink to="/projects" hint={homeHints.projects} icon="wrench" variant="accent">
             My projects
+          </ActionCardLink>
+          <ActionCardLink to="/about" hint={homeHints.about} icon="user">
+            About me
           </ActionCardLink>
           <ActionCardLink to="/blog" hint={homeHints.blog} icon="book">
             My posts
@@ -118,18 +119,18 @@ export default function Home() {
             The background's street is centered on it (lib/pointCloud.js). */}
         <div ref={railRef} data-road-center="" className="hidden lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
           <Reveal delay={140} className="flex-1">
-            <ActionCardLink to="/about" hint={homeHints.about} icon="user" className="h-full">
-              About me
-            </ActionCardLink>
-          </Reveal>
-          <Reveal delay={180} className="flex-1">
             <ActionCardLink to="/research" hint={homeHints.research} icon="skill" variant="accent" className="h-full">
               My research
             </ActionCardLink>
           </Reveal>
-          <Reveal delay={220} className="flex-1">
+          <Reveal delay={180} className="flex-1">
             <ActionCardLink to="/projects" hint={homeHints.projects} icon="wrench" variant="accent" className="h-full">
               My projects
+            </ActionCardLink>
+          </Reveal>
+          <Reveal delay={220} className="flex-1">
+            <ActionCardLink to="/about" hint={homeHints.about} icon="user" className="h-full">
+              About me
             </ActionCardLink>
           </Reveal>
           <Reveal delay={260} className="flex-1">

@@ -1,10 +1,10 @@
 import { MDXProvider } from '@mdx-js/react'
 import Container from '../components/Container'
 import Icon from '../components/Icon'
-import ImageSlot from '../components/ImageSlot'
 import ObfuscatedEmail from '../components/ObfuscatedEmail'
 import Reveal from '../components/Reveal'
 import RotatingText from '../components/RotatingText'
+import ZoomImage from '../components/ZoomImage'
 import { ArticleLayout } from '../components/ArticleLayout'
 import { brandColor } from '../components/iconPaths'
 import { mdxComponents } from '../components/mdxComponents'
@@ -30,7 +30,7 @@ export default function About() {
             </header>
           }
           portrait={
-            <ImageSlot
+            <ZoomImage
               src="/media/about/portrait.webp"
               alt="Portrait of Shounak Ray Chaudhuri"
               className="aspect-square w-36 shrink-0 rounded-sm border border-edge sm:w-44"

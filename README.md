@@ -2,13 +2,13 @@
 
 The personal website of Shounak Ray Chaudhuri, an engineering student at Caltech working on autonomous vehicles, computer vision, and robotics.
 
-**Visit it at [shounakrc.com](https://shounakrc.com).** It's still in development: the first blog post is on its way, and some of the stats are sample data.
+**Visit it at [shounakrc.com](https://shounakrc.com).** It's still in development: the first blog post is an unfinished preview, and some of the stats are sample data.
 
 ## What's on it
 
 - **Research:** work aimed at publication, with links to papers, preprints, and talks
 - **Projects:** finished builds, plus a preview of what's in progress
-- **Blog:** articles with margin notes, figures, math, and code (the first one is on its way)
+- **Blog:** articles with margin notes, figures, videos, math, and code (the first one can be read early, as a preview)
 - **About:** background and motivation
 - **Stats:** charts of hours slept, exercised, and worked each day. Sleep is real data; exercise and work are sample data for now, and labeled that way.
 
@@ -37,7 +37,8 @@ It's a static site: there's no server or database, just files built ahead of tim
 
 A few parts that might be interesting to read:
 
-- **Margin notes** (`src/components/ArticleLayout.jsx`): footnotes and figures are written inline in the article, then placed in the right-hand column level with the line that mentions them, and moved down when they'd overlap. On small screens figures go back into the text, and footnotes open in a popup when their number is tapped.
+- **Margin notes** (`src/components/ArticleLayout.jsx`, `src/hooks/useMarginRail.js`): footnotes and figures are written inline in the article, then placed in the right-hand column level with the line that mentions them, and moved down when they'd overlap. On small screens figures go back into the text, and footnotes open in a popup when their number is tapped.
+- **Table of contents** (`src/components/TableOfContents.jsx`): an outline beside each blog post on larger screens, built from the post's own headings, that marks the section being read. Each main section can also be folded away, a line starting with `-#` hides the text under it behind a button, and a switch above the outline widens the article to fill the window.
 - **Lidar street** (`src/lib/pointCloud.js`, `streetScenes.js`, `streetModels.js`): a point cloud drawn with WebGL. Each visit picks one of four streets and one of two scanning beams. [Try the freeway with a rotating beam](https://shounakrc.com/?street=freeway&beam=rotate).
 - **Water drop** (`src/lib/dropLens.js`): the background colors bend around the mouse as if seen through a drop of water. CSS can't do that in every browser, so each pixel's color is worked out in JavaScript.
 - **Looping carousels** (`src/components/Carousel.jsx`): slides that are out of sight move to whichever end needs them, so going past the last image leads straight to the first.
@@ -57,8 +58,10 @@ src/
   components/   shared pieces of the interface
   data/         projects, research, posts, links, and other content
   content/      the About text and blog articles, in MDX
+  hooks/        shared React logic, such as aligning margin notes
   lib/          helpers for stats, themes, backgrounds, animations, and pixel animals
 public/         images, the CV, and stats.json
+scripts/        build steps, such as grouping articles into sections that fold
 ```
 
 Most updates mean editing a file in `src/data/` or `src/content/`, not the interface code.

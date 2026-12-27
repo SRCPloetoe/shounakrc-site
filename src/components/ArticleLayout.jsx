@@ -1,33 +1,15 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import Carousel from './Carousel'
 import FootnotePopup from './FootnotePopup'
-import ImageSlot from './ImageSlot'
+import ZoomImage from './ZoomImage'
+import useMarginRail from '../hooks/useMarginRail'
 import useMediaQuery from '../hooks/useMediaQuery'
 import useStagger from '../hooks/useStagger'
+import { MarginContext } from '../lib/marginContext'
 import { revealOnScroll } from '../lib/reveal'
 
-const MarginContext = createContext(null)
-
-const GAP = 24 // minimum vertical space between stacked margin items
 const STEP_MS = 80 // between one paragraph or margin item appearing and the next
-
-/** Distance from the top of `ancestor`, ignoring the shift of a reveal animation. */
-function offsetWithin(node, ancestor) {
-  let top = 0
-  for (let at = node; at && at !== ancestor; at = at.offsetParent) top += at.offsetTop
-  return top
-}
 
 /**
  * Two-column article shell: prose on the left, figures and footnotes in a
@@ -35,7 +17,7 @@ function offsetWithin(node, ancestor) {
  *
  * Margin items are written inline in the MDX, right where they're referenced.
  * On desktop each one drops a zero-height anchor in the prose and portals its
- * content into the rail, where a layout pass positions it at its anchor's
+ * content into the rail, where useMarginRail positions it at its anchor's
  * vertical offset — pushing later items down when they'd collide. Below the
  * `lg` breakpoint figures and carousels render inline in the flow instead, and
  * numbered footnotes open in a popup.
@@ -46,16 +28,14 @@ function offsetWithin(node, ancestor) {
  * Optional slots: `lead` sits above the prose in the same column, and `portrait`
  * tops the rail, with margin items starting below it. Between `sm` and `lg` the
  * portrait floats right so the text wraps around it; on phones it comes first.
+ *
+ * `view` is a blog post's view, 'compact' or 'wide'. In the compact one, a first
+ * paragraph reaches across the rail (index.css).
  */
-export function ArticleLayout({ lead, portrait, children, className = '' }) {
-  const wrapRef = useRef(null)
-  const bodyRef = useRef(null)
+export function ArticleLayout({ lead, portrait, view, children, className = '' }) {
   const proseRef = useRef(null)
-  // A callback ref, so the portal target becomes available as soon as the rail
-  // mounts without a state-sync effect.
-  const [rail, setRail] = useState(null)
-  const railRef = useCallback((node) => setRail(node), [])
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const { wrapRef, bodyRef, railRef, rail } = useMarginRail({ isDesktop, view, children })
   const stagger = useStagger(STEP_MS)
 
   const context = useMemo(
@@ -67,8 +47,16 @@ export function ArticleLayout({ lead, portrait, children, className = '' }) {
   // layout effect, so they're never painted before being hidden. Margin items
   // handle their own.
   useLayoutEffect(() => {
-    const blocks = [...proseRef.current.children].filter(
-      (node) => !node.matches('aside, [data-margin-anchor], .is-visible'),
+    // In a blog post most of them are inside parts that fold (ArticleSection.jsx and
+    // ArticleDetails.jsx), which aren't hidden themselves, only what's in them.
+    const blocks = [
+      ...proseRef.current.querySelectorAll(
+        ':scope > *, [data-article-section] > :first-child, [data-details-button], .article-section-body > *',
+      ),
+    ].filter(
+      (node) => !node.matches(
+          'aside, [data-margin-anchor], [data-article-section], [data-article-details], .is-visible',
+        ),
     )
     const stops = blocks.map((node) => {
       node.classList.add('reveal')
@@ -77,75 +65,13 @@ export function ArticleLayout({ lead, portrait, children, className = '' }) {
     return () => stops.forEach((stop) => stop())
   }, [stagger, children])
 
-  useEffect(() => {
-    if (!isDesktop || !rail || !wrapRef.current || !bodyRef.current) return
-
-    const wrap = wrapRef.current
-    const body = bodyRef.current
-    // Reached through the wrapper rather than the `rail` state value: this
-    // effect writes to the element, and state values must not be mutated.
-    const column = wrap.querySelector('[data-margin-rail]')
-    if (!column) return
-
-    const align = () => {
-      const items = [...column.querySelectorAll('[data-margin-item]')]
-
-      const placed = items
-        .map((item) => {
-          const id = item.getAttribute('data-margin-item')
-          const anchor = body.querySelector(`[data-margin-anchor="${CSS.escape(id)}"]`)
-          if (!anchor) return null
-          return { item, top: offsetWithin(anchor, wrap) }
-        })
-        .filter(Boolean)
-        .sort((a, b) => a.top - b.top)
-
-      const top = column.querySelector('[data-rail-top]')
-      let bottom = top ? top.offsetHeight : 0
-      let cursor = top ? bottom + GAP : 0
-      for (const { item, top } of placed) {
-        const resolved = Math.max(top, cursor)
-        item.style.top = `${resolved}px`
-        bottom = resolved + item.offsetHeight
-        cursor = bottom + GAP
-      }
-
-      // The items are absolutely positioned, so the rail has no height of its
-      // own. Without this the grid row is only as tall as the prose and a
-      // margin item anchored near the end overlaps whatever follows the
-      // article. Setting it here (rather than reserving space in CSS) keeps
-      // the reserved height exact.
-      const reserved = `${Math.ceil(bottom)}px`
-      if (column.style.minHeight !== reserved) column.style.minHeight = reserved
-    }
-
-    align()
-
-    // Re-align whenever the prose reflows: resize, font swap, image loads.
-    const observer = new ResizeObserver(align)
-    observer.observe(body)
-    observer.observe(column)
-    // Items can change height on their own, like a carousel's caption.
-    column.querySelectorAll('[data-margin-item]').forEach((item) => observer.observe(item))
-
-    window.addEventListener('resize', align)
-    document.fonts?.ready.then(align).catch(() => {})
-
-    const images = [...body.querySelectorAll('img')]
-    images.forEach((image) => image.addEventListener('load', align))
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', align)
-      images.forEach((image) => image.removeEventListener('load', align))
-    }
-  }, [isDesktop, rail, children])
-
   return (
     <MarginContext.Provider value={context}>
       <div
         ref={wrapRef}
-        className={`relative grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem] ${className}`}
+        data-view={view}
+        // --rail is the rail and the gap before it, for things that reach across both.
+        className={`relative grid gap-x-10 lg:[--rail:19.5rem] xl:[--rail:22.5rem] lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem] ${className}`}
       >
         <div ref={bodyRef} className="min-w-0">
           {portrait && !isDesktop ? (
@@ -159,7 +85,7 @@ export function ArticleLayout({ lead, portrait, children, className = '' }) {
         <div
           ref={railRef}
           data-margin-rail=""
-          className="relative hidden lg:block"
+          className="pointer-events-none relative hidden *:pointer-events-auto lg:block"
           aria-hidden="false"
         >
           {portrait && isDesktop ? (
@@ -236,7 +162,17 @@ export function Figure({ src, alt = '', heading, caption, children }) {
   return (
     <MarginItem capped>
       <figure>
-        <ImageSlot
+        <ZoomImage
+          caption={
+            heading || caption || children ? (
+              <>
+                {heading ? (
+                  <p className="font-display font-semibold text-ink">{heading}</p>
+                ) : null}
+                {caption ?? children}
+              </>
+            ) : null
+          }
           src={src}
           alt={alt || caption || heading || ''}
           className="aspect-[4/3] w-full rounded-sm border border-edge object-contain"

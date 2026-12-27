@@ -15,17 +15,14 @@ const linkClass = ({ isActive }) =>
 const DESKTOP_QUERY = '(min-width: 1024px)'
 
 /**
- * Hide-on-scroll-down / show-on-scroll-up, desktop only, and only when there's
- * no announcement bar pinning the navbar below it (see `hideOnScroll` prop).
- * Any upward scroll reveals it immediately, even mid-page.
+ * Hide-on-scroll-down / show-on-scroll-up, desktop only. Any upward scroll reveals
+ * it immediately, even mid-page. With an announcement bar, it slides up behind it.
  */
-function useHideOnScroll(enabled, topOffset) {
+function useHideOnScroll(topOffset) {
   const [hidden, setHidden] = useState(false)
   const lastY = useRef(0)
 
   useEffect(() => {
-    if (!enabled) return
-
     lastY.current = window.scrollY
 
     const onScroll = () => {
@@ -46,15 +43,15 @@ function useHideOnScroll(enabled, topOffset) {
 
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [enabled, topOffset])
+  }, [topOffset])
 
-  return enabled && hidden
+  return hidden
 }
 
-export default function Navbar({ stickyOffset = 36, hideOnScroll = false }) {
+export default function Navbar({ stickyOffset = 0 }) {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
-  const isHidden = useHideOnScroll(hideOnScroll, stickyOffset)
+  const isHidden = useHideOnScroll(stickyOffset)
 
   return (
     <header

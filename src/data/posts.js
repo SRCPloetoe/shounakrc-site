@@ -19,16 +19,24 @@
 // To announce one that isn't written yet, add an entry with `upcoming: true` and
 // no date. It needs no .mdx file, has no page of its own, and is listed first.
 // `expected` is optional: roughly when it's planned for, shown as written.
+//
+// To let people read one that's still being written, add `preview: true` to that and
+// give it a `date` and an .mdx file. It's still listed as upcoming, but opens after a
+// warning they have to accept. To publish it, remove `upcoming`, `expected` and
+// `preview`.
 
 const modules = import.meta.glob('../content/blog/*.mdx', { eager: true })
 
 export const posts = [
   {
-    slug: 'upcoming-post',
-    upcoming: true,
-    expected: 'Jan 2027',
+    slug: 'everything-i-wish-i-knew-in-high-school',
     title: 'Everything I Wish I Knew In High School (Caltech Freshman)',
     subtitle: 'My advice for high school students on academics, extracurriculars, college apps, and life',
+    upcoming: true,
+    expected: 'Jan 2027',
+    preview: true,
+    date: '2027-01-01',
+    authors: ['Shounak Ray Chaudhuri'],
     summary: 'This upcoming blog post and YouTube video will cover all of my advice for high school students, including academics, extracurriculars, college applications, and general advice. It will also include most of my full college applications (essays, activities, awards, etc.) and other resources for high school students.',
     links: [],
   },
@@ -42,7 +50,7 @@ export const postsByDate = posts
   .sort((a, b) => b.date.localeCompare(a.date))
 
 export function getPost(slug) {
-  const meta = posts.find((post) => post.slug === slug && !post.upcoming)
+  const meta = posts.find((post) => post.slug === slug && (!post.upcoming || post.preview))
   if (!meta) return null
 
   const module = modules[`../content/blog/${slug}.mdx`]
@@ -52,7 +60,7 @@ export function getPost(slug) {
 export function formatDate(iso) {
   return new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', {
     year: 'numeric',
-    month: 'long',
+    month: 'short',
     day: 'numeric',
   })
 }

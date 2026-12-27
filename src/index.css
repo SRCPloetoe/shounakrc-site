@@ -477,6 +477,13 @@
     opacity: 1;
     transform: none;
   }
+  /* A margin item whose section of the article is folded away. */
+  .reveal.is-folded {
+    opacity: 0;
+    visibility: hidden;
+    transition-duration: 0.2s;
+    transition-delay: 0s !important;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -489,23 +496,50 @@
     line-height: 1.75;
     color: var(--color-body);
   }
-  .prose-site > * + * {
+  .prose-site > * + *,
+  .article-section-body > * + * {
     margin-top: 1.25em;
+  }
+  /* Padding, since a margin here would be cut off by the folding wrapper. */
+  .article-section-body {
+    padding-top: 1.25em;
   }
   .prose-site h2 {
     font-family: var(--font-display);
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--color-ink);
-    margin-top: 2.5em;
+    margin-top: 1.7em; /* About 41px. Each level below gets less, down to a paragraph's 21px. */
     letter-spacing: -0.01em;
+  }
+  /* Room for the navbar above a heading that a link jumps to. */
+  .prose-site :is(h2, h3, h4) {
+    scroll-margin-top: calc(5.5rem + var(--bar));
   }
   .prose-site h3 {
     font-family: var(--font-display);
     font-size: 1.15rem;
     font-weight: 600;
     color: var(--color-ink);
-    margin-top: 2em;
+    margin-top: 1.6em;
+  }
+  .prose-site h4 {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-top: 1.55em;
+  }
+  /* In a blog post's compact view, the opening paragraph spans the margin rail too. */
+  @media (min-width: 64rem) {
+    [data-view='compact'] .prose-site > p:first-child {
+      margin-right: calc(-1 * var(--rail));
+    }
+  }
+  /* The padding above already makes the space for a heading that comes first. */
+  .prose-site .article-section-body > :first-child,
+  .prose-site .article-section-body > section:first-child > :first-child h3 {
+    margin-top: 0;
   }
   .prose-site a {
     color: var(--color-accent);
@@ -534,6 +568,10 @@
   }
   .prose-site li + li {
     margin-top: 0.4em;
+  }
+  /* Indented items sit as close together as the first one does to its parent. */
+  .prose-site li li + li {
+    margin-top: 0;
   }
   .prose-site blockquote {
     border-left: 2px solid var(--color-accent);
@@ -565,7 +603,8 @@
     font-size: inherit;
   }
   .prose-site hr {
-    border-color: var(--color-edge);
+    border-color: var(--color-edge-strong);
+    border-top-width: 2px;
     margin: 2.5em 0;
   }
   .prose-site table {
@@ -589,6 +628,46 @@
     overflow-y: hidden;
     padding: 0.25rem 0;
   }
+
+  /* Blog posts are packed closer than About and the project write-ups. Bigger
+     headings still get more space above: about 24, 18 and 16px, then 14 for a
+     paragraph. The arrows in ArticleSection are as tall as these heading lines. */
+  [data-view] .prose-site > * + *,
+  [data-view] .article-section-body > * + * {
+    margin-top: 0.8em;
+  }
+  [data-view] .prose-site .article-section-body {
+    padding-top: 0.4em;
+  }
+  /* Under a fold-out box's button. */
+  [data-view] .prose-site .article-section-body:has(+ [data-margin-rail]) {
+    padding-top: 0.5em;
+  }
+  [data-view] .prose-site :is(h2, h3, h4) {
+    line-height: 1.2;
+  }
+  [data-view] .prose-site h2 {
+    margin-top: 1em;
+  }
+  [data-view] .prose-site :is(h3, h4) {
+    margin-top: 1em;
+  }
+  [data-view] .prose-site :is(h3, h4) + :not(button) {
+    margin-top: 0.4em;
+  }
+  [data-view] .prose-site li + li {
+    margin-top: 0.2em;
+  }
+  [data-view] .prose-site li li + li {
+    margin-top: 0;
+  }
+  [data-view] .prose-site hr {
+    margin: 1.5em 0;
+  }
+  [data-view] .prose-site .article-section-body > :first-child,
+  [data-view] .prose-site .article-section-body > section:first-child > :first-child h3 {
+    margin-top: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -601,6 +680,7 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
   .reveal {
     opacity: 1;
@@ -614,4 +694,35 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* Article morph: a blog post changing between its compact and wide views
+   (src/lib/articleMorph.js). */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+}
+::view-transition-old(.box),
+::view-transition-new(.box) {
+  width: 100%;
+  height: 100%;
+}
+::view-transition-old(.move),
+::view-transition-new(.move),
+::view-transition-old(.rewrap),
+::view-transition-new(.rewrap) {
+  width: auto;
+  height: auto;
+}
+::view-transition-old(.rewrap) {
+  animation-duration: 0.2s;
+  animation-timing-function: ease-out;
+}
+::view-transition-new(.rewrap) {
+  animation-duration: 0.37s;
+  animation-delay: 0.18s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
 }
