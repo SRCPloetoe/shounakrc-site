@@ -36,11 +36,13 @@ function PostItem({ post }) {
     <article className="group relative py-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6">
         {post.upcoming ? (
-          <p className="shrink-0 font-mono text-sm text-faint sm:w-32">
-            Upcoming
-            <br />
-            post
-            {post.expected ? <span className="mt-1 block text-xs">{post.expected}</span> : null}
+          // One line on phones, with the planned date at the far end.
+          <p className="flex shrink-0 items-baseline justify-between gap-4 font-mono text-sm text-faint sm:block sm:w-32">
+            <span>
+              Upcoming <br className="max-sm:hidden" />
+              post
+            </span>
+            {post.expected ? <span className="text-xs sm:mt-1 sm:block">{post.expected}</span> : null}
           </p>
         ) : (
           <PostDate date={post.date} />
@@ -53,7 +55,7 @@ function PostItem({ post }) {
                 type="button"
                 onClick={sendDog}
                 aria-description="Not published yet"
-                className="text-left"
+                className="block text-left"
               >
                 {post.title}
               </button>
